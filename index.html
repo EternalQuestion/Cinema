@@ -396,6 +396,7 @@ function playSrc(url, name){
 }
 function openEpisode(n){
   epIndex = n; var e = flatEps[n];
+  openOv("playerModal");
   $("video").src = e.url; $("pTitle").textContent = e.title;
   $("pDesc").textContent = e.show || "";
   var pr = $("video").play(); if(pr && pr.catch) pr.catch(function(){});
