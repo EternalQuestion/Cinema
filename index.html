@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b0b0f">
+<title>Cinema</title>
+<style>
+/* ===== Design tokens ===== */
+:root{--bg:#0b0b0f;--surface:#15151b;--surface2:#1f1f28;--border:#2c2c38;--text:#f4f4f7;--muted:#a0a0b0;--accent:#e50914;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;min-height:100vh;font-size:18px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* ===== Overlays (gate, dialogs, player) ===== */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility .35s;z-index:100}
+.overlay.open{opacity:1;visibility:visible}
+.backdrop{background:rgba(0,0,0,.88)}
+#gate{background:radial-gradient(circle at 50% 30%,#1a1a24,#0b0b0f 70%);z-index:200}
+
+/* ===== Panels and form controls (large touch targets) ===== */
+.panel{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:520px;max-height:94vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);transform:translateY(12px) scale(.98);transition:transform .35s var(--ease)}
+.overlay.open .panel{transform:none}
+.panel h2{font-size:1.5rem;font-weight:700;margin-bottom:6px}
+.panel p.sub{color:var(--muted);font-size:.95rem;margin-bottom:22px}
+.brand{font-size:.8rem;letter-spacing:.35em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:12px}
+.field{display:block;margin-bottom:16px}
+.field span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;letter-spacing:.05em;text-transform:uppercase}
+.input{width:100%;min-height:56px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;outline:none;transition:border-color .25s,box-shadow .25s;-webkit-appearance:none;appearance:none}
+.input:focus{border-color:#6a6a82;box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+textarea.input{resize:vertical;min-height:80px}
+.pwrow{position:relative}
+.pwrow .input{padding-right:90px}
+.eye{position:absolute;right:6px;top:6px;height:44px;padding:0 14px;border-radius:9px;border:0;background:var(--surface2);cursor:pointer;font-size:.85rem}
+.btn{width:100%;min-height:56px;background:var(--text);color:#0b0b0f;border:0;border-radius:12px;padding:14px;font-weight:700;cursor:pointer;transition:transform .2s var(--ease),opacity .2s}
+.btn.ghost{background:var(--surface2);color:var(--text);margin-top:10px}
+.btn:active{transform:scale(.97);opacity:.85}
+.msg{min-height:1.3em;font-size:.9rem;margin-top:12px;color:#ff6b6b}
+.msg.ok{color:#6bdc8f}
+.shake{animation:shake .45s}
+.shake .input{border-color:var(--accent)}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.close{position:absolute;top:12px;right:12px;z-index:5;width:52px;height:52px;border-radius:50%;border:0;background:rgba(30,30,40,.9);cursor:pointer;font-size:1.2rem;transition:background .25s,transform .25s}
+.close:active{background:var(--accent);transform:scale(.92)}
+
+/* ===== Header ===== */
+header{position:-webkit-sticky;position:sticky;top:0;z-index:50;display:-webkit-flex;display:flex;align-items:center;padding:14px 4vw;background:rgba(11,11,15,.96);border-bottom:1px solid rgba(255,255,255,.05)}
+.logo{font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:1.1rem;margin-right:20px;white-space:nowrap}
+.logo b{color:var(--accent)}
+.search{-webkit-flex:1;flex:1;max-width:560px;position:relative;margin-right:14px}
+.search i{position:absolute;left:18px;top:50%;margin-top:-12px;color:var(--muted);font-style:normal;pointer-events:none}
+.search .input{padding-left:46px;border-radius:999px;background:var(--surface)}
+select.input.sort{width:auto;min-width:150px;border-radius:999px;background:var(--surface);margin-right:14px}
+.icon-btn{width:56px;height:56px;min-width:56px;border-radius:50%;background:var(--surface);border:1px solid var(--border);cursor:pointer;font-size:1.3rem;margin-left:8px;transition:transform .3s var(--ease),border-color .25s,background .25s}
+.icon-btn:active{transform:scale(.92);background:var(--surface2)}
+.icon-btn.on{border-color:var(--accent)}
+
+/* ===== Gallery ===== */
+main{padding:34px 4vw 90px;max-width:1800px;margin:0 auto}
+.head{display:-webkit-flex;display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px}
+.section-title{font-size:1.6rem;font-weight:700}
+.count{color:var(--muted);font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-gap:24px;gap:24px}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s,opacity .35s;animation:pop .5s var(--ease) both}
+.card:active{transform:scale(.97);border-color:rgba(255,255,255,.45)}
+/* Hover lift only on devices that really hover (mouse) */
+@media(hover:hover){.card:hover{transform:translateY(-8px);border-color:rgba(255,255,255,.35);box-shadow:0 18px 40px rgba(0,0,0,.65),0 0 28px rgba(229,9,20,.2)}.card:hover .poster img{transform:scale(1.05)}}
+.card.fade{opacity:0;transform:scale(.94);pointer-events:none}
+.card.gone{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+.poster{position:relative;width:100%;padding-top:140%;background:linear-gradient(135deg,#22222c,#14141a);overflow:hidden}
+.poster img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.poster .ph{position:absolute;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;align-items:center;justify-content:center;font-size:3rem;color:#3a3a48}
+.info{padding:16px 18px 20px}
+.info h3{font-size:1.08rem;font-weight:700;line-height:1.3;margin-bottom:5px}
+.info p{font-size:.88rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.remove{display:none;position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1.1rem;z-index:3}
+.manage .remove{display:block}
+.empty{color:var(--muted);text-align:center;padding:80px 0}
+
+/* ===== Player ===== */
+.player{position:relative;width:100%;max-width:1200px;background:#000;border:1px solid var(--border);border-radius:16px;overflow:hidden;transform:scale(.96);transition:transform .35s var(--ease)}
+.overlay.open .player{transform:none}
+.player video{display:block;width:100%;max-height:68vh;background:#000}
+.bar{display:-webkit-flex;display:flex;align-items:center;padding:12px 20px;background:var(--surface)}
+.bar .t{-webkit-flex:1;flex:1;min-width:0}
+.bar h3{font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar p{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl{min-width:54px;height:54px;margin-left:8px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:.95rem;padding:0 12px}
+.ctl:active{background:#333344}
+/* Season / episode picker */
+.series{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--surface2);border-top:1px solid var(--border)}
+.series select{max-width:220px;min-height:48px;border-radius:10px;background:var(--surface)}
+.eplist{display:flex;gap:10px;overflow-x:auto;padding:4px 0;flex:1}
+.ep{min-width:54px;height:48px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;cursor:pointer;padding:0 14px;white-space:nowrap}
+.ep.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.badge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.75);border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;z-index:2}
+/* Player fullscreen fallback sizing */
+.player:-webkit-full-screen video{max-height:calc(100vh - 80px)}
+.player:fullscreen video{max-height:calc(100vh - 80px)}
+
+/* ===== Responsive: landscape-first, still fine on phones ===== */
+@media(min-width:1500px){body{font-size:20px}.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+@media(max-height:560px){.panel{padding:22px}.player video{max-height:58vh}main{padding-top:20px}}
+@media(max-width:700px){.logo{display:none}select.input.sort{display:none}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<!-- Main password gate -->
+<div id="gate" class="overlay open">
+  <form class="panel" id="gateForm" style="text-align:center" autocomplete="off">
+    <div class="brand">Cinema</div>
+    <h2>Private Access</h2>
+    <p class="sub">Enter the access key to continue.</p>
+    <div class="field pwrow">
+      <input class="input" id="gatePw" type="password" placeholder="Access key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="button" class="eye" data-eye="gatePw">Show</button>
+    </div>
+    <button class="btn" type="submit">Unlock &#9654;</button>
+  </form>
+</div>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">Cine<b>ma</b></div>
+    <div class="search"><i>&#8981;</i><input id="search" class="input" type="search" placeholder="Search movies..." autocomplete="off"></div>
+    <select id="sort" class="input sort" aria-label="Sort">
+      <option value="added">Recently added</option>
+      <option value="az">Title A-Z</option>
+      <option value="za">Title Z-A</option>
+    </select>
+    <button class="icon-btn" id="lockBtn" title="Lock now" aria-label="Lock now">&#10005;</button>
+    <button class="icon-btn" id="gearBtn" title="Manage movies" aria-label="Manage movies">&#9881;</button>
+  </header>
+  <main id="mainEl">
+    <div class="head"><h1 class="section-title">Library</h1><div class="count" id="count"></div></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty hidden" id="empty">No movies found.</div>
+  </main>
+</div>
+
+<!-- Management password -->
+<div id="mgrAuth" class="overlay backdrop">
+  <form class="panel" id="mgrAuthForm" autocomplete="off">
+    <button type="button" class="close" data-close="mgrAuth">&#10005;</button>
+    <h2>Manage Library</h2>
+    <p class="sub">Enter the management key.</p>
+    <div class="field pwrow">
+      <input class="input" id="mgrPw" type="password" placeholder="Management key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="button" class="eye" data-eye="mgrPw">Show</button>
+    </div>
+    <button class="btn" type="submit">Continue</button>
+  </form>
+</div>
+
+<!-- Add movie form -->
+<div id="mgrForm" class="overlay backdrop">
+  <form class="panel" id="addForm">
+    <button type="button" class="close" data-close="mgrForm">&#10005;</button>
+    <h2>&#10133; Add Movie</h2>
+    <p class="sub">Paste an Internet Archive link or a direct video URL. Remove buttons now show on every card.</p>
+    <label class="field"><span>Movie title</span><input class="input" id="fTitle" required></label>
+    <label class="field"><span>Archive link or video URL</span><input class="input" id="fUrl" required placeholder="https://archive.org/details/..."></label>
+    <label class="field"><span>Description / year (optional)</span><textarea class="input" id="fDesc"></textarea></label>
+    <button class="btn" type="submit">Add to Library</button>
+    <button class="btn ghost" type="button" id="doneBtn">Done</button>
+    <div class="msg" id="addMsg"></div>
+  </form>
+</div>
+
+<!-- Player -->
+<div id="playerModal" class="overlay backdrop">
+  <div class="player" id="playerBox">
+    <button class="close" data-close="playerModal" aria-label="Close">&#10005;</button>
+    <video id="video" controls preload="metadata" playsinline webkit-playsinline></video>
+    <div class="series hidden" id="series">
+      <select class="input" id="seasonSel" aria-label="Season"></select>
+      <div class="eplist" id="epList"></div>
+    </div>
+    <div class="bar">
+      <div class="t"><h3 id="pTitle"></h3><p id="pDesc"></p></div>
+      <button class="ctl" id="bPrev" title="Previous">&#9664;&#9664;</button>
+      <button class="ctl" id="bBack" title="Back 10 seconds">&#9664; 10s</button>
+      <button class="ctl" id="bFwd" title="Forward 10 seconds">10s &#9654;</button>
+      <button class="ctl" id="bNext" title="Next">&#9654;&#9654;</button>
+      <button class="ctl" id="bFull" title="Fullscreen">&#9974; Full</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIGURATION ================= */
+// Passwords are stored ONLY as SHA-256 hashes, never as plain text.
+// To change a password: type it at https://emn178.github.io/online-tools/sha256.html
+// and paste the 64-character hash below.
+const ACCESS_HASH = "5fdf299c82551b0b7ed970f4c382c4cac9d11728520ecd6dc85a1669e57f1d47";       // Password 1 (gallery)
+const ADD_MOVIE_HASH = "30a28ca2e71548bee6899a512b97137cf3e329468c73bb00d36a3001a553a984";  // Password 2 (management)
+// Auto-lock after this many idle minutes (important on shared school boards). 0 = off.
+const IDLE_LOCK_MINUTES = 15;
+
+// Pure-JavaScript SHA-256 so it also works from a local file:// page.
+function sha256Hex(bytes){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  function rr(x,n){return (x>>>n)|(x<<(32-n));}
+  var l=bytes.length, bl=l*8, pad=new Uint8Array(((l+9+63)>>6)<<6);
+  pad.set(bytes); pad[l]=0x80;
+  var dv=new DataView(pad.buffer);
+  dv.setUint32(pad.length-4, bl>>>0);
+  dv.setUint32(pad.length-8, Math.floor(bl/4294967296)>>>0);
+  var w=new Array(64);
+  for(var i=0;i<pad.length;i+=64){
+    for(var t=0;t<16;t++) w[t]=dv.getUint32(i+t*4);
+    for(t=16;t<64;t++){
+      var s0=rr(w[t-15],7)^rr(w[t-15],18)^(w[t-15]>>>3);
+      var s1=rr(w[t-2],17)^rr(w[t-2],19)^(w[t-2]>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(t=0;t<64;t++){
+      var S1=rr(e,6)^rr(e,11)^rr(e,25), ch=(e&f)^(~e&g), t1=(h+S1+ch+K[t]+w[t])|0;
+      var S0=rr(a,2)^rr(a,13)^rr(a,22), maj=(a&b)^(a&c)^(b&c), t2=(S0+maj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(function(x){return ("00000000"+(x>>>0).toString(16)).slice(-8);}).join("");
+}
+function sha256(text){ return Promise.resolve(sha256Hex(new TextEncoder().encode(text))); }
+
+/* The movie list is encrypted. It is unreadable until Password 1 is entered.
+   To edit the starter list, decrypt in the browser, change it, then re-encrypt
+   with the tool noted at the bottom of this file. */
+const ENC = {"salt": "d4997a866e7d9df31cfa8bb9d6dd4f7a", "data": "NX0eHacRz79V5RNfJK/LgIFs8YgjAOFvQX+5D95Qq5qn1XjOqUjKU3GLwGMq/OHgWxMNjwJejY4Cd1IsvwQ1yHR1mmXFTfVJSDlh4m2ttP0b1wD4ZjFgs37qNeDL1RZfw97mWxQf/ERgW3q9G2sjZYYmv40xXkEJY6sbQUtBFVHlic3o4c+n9wwI305ww7sN9nRGMqJHlt4Hq1/tvEpHnWNUDyfeHku+MYw4gx7MSuqJBI76YarJ8nfjquPbthZA8Uc6HnfPh2kjHO23z+UfIXTVr0QNVAXPFOPkaBkb/0igAi/QfkqgdvW4sQIezlLvv0zMPXBWXkuN0/84Tky1NneAiG74kAcFmOr5XhzcliONrx7c054v1CypFFwQQSxg0bxvkJozXK1hRh5i7wa0M5Hz/VSRWiBiJPVmJzj68PdBLpydId4ig0x9HsV/ZjYrZvWsZtdTl4IOkCDDCoFJjgTnkdsjDBlCsnjGbVvbHLV/dQgjk4uS+0Tq8bwyocuTvS5gIfPOaUTIA2DPcKuSS9Q5HNwgVNL/ZVeyExexo/fvWX2qvLb8P+L32dOk9kuX/ZDABFVRGb+NVJbl0foo9cd4tKVoIw2QGUJxIo1w+/jDi7GL0LwdXvxIMxDx6VVcyYx18fyyHik5mAVrBcXk+JzvZOb57Yt4YwRbgBDFd4LwQW1c2mvIfJV7te23MhYmc1hJ38gDfXdqJdQQT8SxvuTThNiLxuzS1pcRspRySg2qE+1JS2xK/54IUk3qAoR1rEsOb5qO5vz53iaJDGs+tPOO0VZlwqk7X4e64QYvp/m6UO5BHWOVbLI="};
+let movies = [];
+
+/* Decode base64 to bytes, and turn a hex string into bytes */
+function b64bytes(s){ var bin=atob(s), out=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
+function hexbytes(h){ var out=new Uint8Array(h.length/2); for(var i=0;i<out.length;i++) out[i]=parseInt(h.substr(i*2,2),16); return out; }
+
+/* Decrypt the gallery with a stream cipher keyed from the password.
+   SHA-256 of (password | salt | counter) produces the keystream. */
+async function unlockGallery(password){
+  var salt = ENC.salt, data = b64bytes(ENC.data), ks = new Uint8Array(data.length);
+  var i = 0, filled = 0;
+  while(filled < data.length){
+    var block = hexbytes(sha256Hex(new TextEncoder().encode(password+"|"+salt+"|"+i)));
+    for(var j=0; j<block.length && filled<data.length; j++, filled++) ks[filled]=block[j];
+    i++;
+  }
+  var out = new Uint8Array(data.length);
+  for(var k=0;k<data.length;k++) out[k] = data[k] ^ ks[k];
+  movies = JSON.parse(new TextDecoder().decode(out));
+}
+
+/* ================= HELPERS ================= */
+function $(id){ return document.getElementById(id); }
+function openOv(id){ $(id).classList.add("open"); }
+function closeOv(id){ $(id).classList.remove("open"); }
+function shake(f){ f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+var manageMode = false, current = -1;
+
+/* Show / hide password buttons (helpful when typing long keys on a touch board) */
+document.querySelectorAll("[data-eye]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var i = $(b.getAttribute("data-eye")), show = i.type === "password";
+    i.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show";
+  });
+});
+
+/* ================= PASSWORD GATE ================= */
+$("gateForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  let ok = false;
+  ok = (await sha256($("gatePw").value)) === ACCESS_HASH;
+  if(ok){
+    const typed = $("gatePw").value;              // keep it to derive the decryption key
+    $("gatePw").value = "";
+    try { await unlockGallery(typed); }
+    catch(err){ alert("Could not open the library."); return; }
+    closeOv("gate"); $("app").classList.remove("hidden");
+    setTimeout(function(){ $("gate").classList.add("hidden"); }, 400);
+    render(); armIdle();
+  } else { shake($("gateForm")); $("gatePw").value = ""; $("gatePw").focus(); }
+});
+
+/* ================= GALLERY ================= */
+function sorted(){
+  var list = movies.slice(), s = $("sort").value;
+  if(s === "az") list.sort(function(a,b){ return a.title.localeCompare(b.title); });
+  if(s === "za") list.sort(function(a,b){ return b.title.localeCompare(a.title); });
+  if(s === "added") list.reverse();            // newest first
+  return list;
+}
+function makeCard(m){
+  var el = document.createElement("article");
+  el.className = "card";
+  el.setAttribute("data-search", (m.title+" "+(m.desc||"")).toLowerCase());
+
+  var poster = document.createElement("div"); poster.className = "poster";
+  poster.innerHTML = '<div class="ph">&#9654;</div>';
+  if(m.thumb){
+    var img = new Image(); img.alt = m.title;
+    img.onload = function(){ var ph = poster.querySelector(".ph"); if(ph) ph.remove(); poster.insertBefore(img, poster.firstChild); };
+    img.src = m.thumb;
+  }
+  var info = document.createElement("div"); info.className = "info";
+  var h = document.createElement("h3"); h.textContent = m.title;
+  var p = document.createElement("p");  p.textContent = m.desc || "Internet Archive";
+  info.appendChild(h); info.appendChild(p);
+
+  if(m.series && m.series.seasons.length){
+    var bd = document.createElement("div"); bd.className = "badge";
+    var n = 0; m.series.seasons.forEach(function(s){ n += s.episodes.length; });
+    bd.textContent = "Series - " + n + " eps";
+    el.appendChild(bd);
+  }
+  var rm = document.createElement("button"); rm.className = "remove"; rm.innerHTML = "&#10005;"; rm.title = "Remove";
+  rm.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    if(!confirm('Remove "'+m.title+'"?')) return;
+    movies.splice(movies.indexOf(m), 1);
+    el.classList.add("fade"); setTimeout(function(){ el.remove(); filter(); }, 350);
+  });
+
+  el.appendChild(poster); el.appendChild(info); el.appendChild(rm);
+  el.addEventListener("click", function(){ openPlayer(m); });
+  return el;
+}
+function render(){
+  $("grid").innerHTML = "";
+  sorted().forEach(function(m){ $("grid").appendChild(makeCard(m)); });
+  filter();
+}
+$("sort").addEventListener("change", render);
+
+/* ================= SEARCH ================= */
+function filter(){
+  var q = $("search").value.trim().toLowerCase(), visible = 0;
+  document.querySelectorAll(".card").forEach(function(c){
+    var match = !q || c.getAttribute("data-search").indexOf(q) > -1;
+    if(match){ visible++; c.classList.remove("gone"); requestAnimationFrame(function(){ c.classList.remove("fade"); }); }
+    else { c.classList.add("fade"); setTimeout(function(){ if(c.classList.contains("fade")) c.classList.add("gone"); }, 350); }
+  });
+  $("empty").classList.toggle("hidden", visible > 0);
+  $("count").textContent = visible + (visible === 1 ? " movie" : " movies");
+}
+$("search").addEventListener("input", filter);
+
+/* ================= PLAYER ================= */
+var epIndex = 0;          // current episode inside a series
+var flatEps = [];         // flat list of the open series' episodes
+
+function playSrc(url, name){
+  $("video").src = url;
+  $("pTitle").textContent = name || "";
+  openOv("playerModal");
+  var pr = $("video").play(); if(pr && pr.catch) pr.catch(function(){});
+}
+function openEpisode(n){
+  epIndex = n; var e = flatEps[n];
+  $("video").src = e.url; $("pTitle").textContent = e.title;
+  $("pDesc").textContent = e.show || "";
+  var pr = $("video").play(); if(pr && pr.catch) pr.catch(function(){});
+  paintEpisodes();
+}
+function paintEpisodes(){
+  document.querySelectorAll("#epList .ep").forEach(function(b,idx){
+    b.classList.toggle("active", idx === epIndex);
+  });
+}
+function openPlayer(m){
+  current = movies.indexOf(m);
+  if(m.series && m.series.seasons.length){
+    // Build the flat episode list and the season dropdown
+    flatEps = [];
+    var sel = $("seasonSel"); sel.innerHTML = "";
+    m.series.seasons.forEach(function(s, si){
+      var opt = document.createElement("option"); opt.value = si; opt.textContent = s.name; sel.appendChild(opt);
+      s.episodes.forEach(function(ep){ flatEps.push({title:ep.title, url:ep.url, show:s.name}); });
+    });
+    $("series").classList.remove("hidden");
+    fillEpList(0);
+    openEpisode(0);
+  } else {
+    flatEps = [];
+    $("series").classList.add("hidden");
+    $("video").src = m.url;
+    $("pTitle").textContent = m.title; $("pDesc").textContent = m.desc || "";
+    openOv("playerModal");
+    var pr = $("video").play(); if(pr && pr.catch) pr.catch(function(){});
+  }
+}
+function fillEpList(seasonIdx){
+  var list = $("epList"); list.innerHTML = "";
+  var m = movies[current];
+  var season = m.series.seasons[seasonIdx];
+  var start = 0;
+  for(var i=0;i<seasonIdx;i++) start += m.series.seasons[i].episodes.length;
+  season.episodes.forEach(function(ep, k){
+    var b = document.createElement("button");
+    b.className = "ep"; b.textContent = ep.title;
+    b.addEventListener("click", function(){ openEpisode(start + k); });
+    list.appendChild(b);
+  });
+  $("seasonSel").onchange = function(){ fillEpList(+this.value); };
+}
+function step(d){
+  if(flatEps.length){
+    var n = epIndex + d;
+    if(n >= 0 && n < flatEps.length){ openEpisode(n); return; }
+    // jump across seasons
+    var m = movies[current], si = +$("seasonSel").value, next = si + d;
+    if(m.series && next >= 0 && next < m.series.seasons.length){
+      $("seasonSel").value = next; fillEpList(next);
+      var start = 0; for(var i=0;i<next;i++) start += m.series.seasons[i].episodes.length;
+      openEpisode(d > 0 ? start : start + m.series.seasons[next].episodes.length - 1);
+      return;
+    }
+    return;
+  }
+  if(movies.length){ openPlayer(movies[(current + d + movies.length) % movies.length]); }
+}
+function closePlayer(){
+  if(document.fullscreenElement || document.webkitFullscreenElement){
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  }
+  closeOv("playerModal"); $("video").pause();
+  setTimeout(function(){ if(!$("playerModal").classList.contains("open")){ $("video").removeAttribute("src"); $("video").load(); } }, 400);
+}
+$("bPrev").addEventListener("click", function(){ step(-1); });
+$("bNext").addEventListener("click", function(){ step(1); });
+$("bBack").addEventListener("click", function(){ $("video").currentTime = Math.max(0, $("video").currentTime - 10); });
+$("bFwd").addEventListener("click", function(){ $("video").currentTime += 10; });
+$("bFull").addEventListener("click", function(){
+  var b = $("playerBox"), v = $("video");
+  if(document.fullscreenElement || document.webkitFullscreenElement){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+  else if(b.requestFullscreen){ b.requestFullscreen(); }
+  else if(b.webkitRequestFullscreen){ b.webkitRequestFullscreen(); }
+  else if(v.webkitEnterFullscreen){ v.webkitEnterFullscreen(); }
+});
+$("video").addEventListener("ended", function(){ step(1); });  // autoplay next episode / movie
+
+/* ================= MANAGEMENT ================= */
+function setManage(on){ manageMode = on; $("mainEl").classList.toggle("manage", on); $("gearBtn").classList.toggle("on", on); }
+$("gearBtn").addEventListener("click", function(){
+  if(manageMode){ openOv("mgrForm"); return; }
+  $("mgrPw").value = ""; openOv("mgrAuth"); setTimeout(function(){ $("mgrPw").focus(); }, 150);
+});
+$("mgrAuthForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  let ok = false;
+  ok = (await sha256($("mgrPw").value)) === ADD_MOVIE_HASH;
+  if(ok){
+    $("mgrPw").value = ""; closeOv("mgrAuth"); $("addMsg").textContent = ""; setManage(true); openOv("mgrForm");
+  } else { shake($("mgrAuthForm")); $("mgrPw").value = ""; }
+});
+$("doneBtn").addEventListener("click", function(){ closeOv("mgrForm"); });
+
+function archiveId(url){ var m = url.match(/archive\.org\/(?:details|download|embed)\/([^\/?#]+)/i); return m ? m[1] : null; }
+
+/* Turn "Episodes/Season 1/S01E03 - Name.mp4" into {season, episode, title} */
+function epInfo(path, idx){
+  var base = path.split("/").pop().replace(/\.[a-z0-9]+$/i, "");
+  var sm = path.match(/season[\s._-]*(\d+)/i);
+  var em = base.match(/(?:episode|ep|e)[\s._-]*(\d{1,3})/i) || base.match(/^\s*(\d{1,3})[\s._-]/);
+  return {
+    season: sm ? ("Season " + sm[1]) : "Episodes",
+    episode: em ? +em[1] : idx + 1,
+    title: base.replace(/[._]+/g, " ").replace(/\s+/g, " ").trim()
+  };
+}
+/* Build a season/episode structure from an item's file list (or null if it's one video) */
+function buildSeries(files, id){
+  var vids = files.filter(function(f){
+    return /\.(mp4|m4v|webm|ogv)$/i.test(f.name) && !/\.ia\.mp4$/i.test(f.name) && !/thumbs/i.test(f.name);
+  });
+  if(vids.length < 2) return null;
+  var seen = {}, seasons = {};
+  vids.forEach(function(f, idx){
+    var e = epInfo(f.name, idx);
+    var key = e.season + "|" + e.episode;
+    if(seen[key]) return;                       // skip duplicate encodes of the same episode
+    seen[key] = 1;
+    seasons[e.season] = seasons[e.season] || [];
+    seasons[e.season].push({num:e.episode, title:e.title, url:"https://archive.org/download/"+id+"/"+f.name.split("/").map(encodeURIComponent).join("/")});
+  });
+  var out = Object.keys(seasons).map(function(name){
+    return {name:name, episodes: seasons[name].sort(function(a,b){ return a.num - b.num; }).map(function(x){ return {title:x.title, url:x.url}; })};
+  }).sort(function(a,b){
+    var na = +((a.name.match(/\d+/)||[999])[0]), nb = +((b.name.match(/\d+/)||[999])[0]);
+    return na - nb;
+  });
+  return {seasons: out};
+}
+
+/* Resolve an Internet Archive link to a file or a full series via the metadata API */
+function resolveVideo(url){
+  var id = archiveId(url);
+  if(!id) return Promise.resolve({url:url, thumb:null, series:null});
+  var thumb = "https://archive.org/services/img/"+id;
+  var direct = /\.(mp4|webm|ogv|m4v)(\?|$)/i.test(url);
+  return fetch("https://archive.org/metadata/"+id).then(function(r){ return r.json(); }).then(function(d){
+    var files = d.files || [];
+    var series = buildSeries(files, id);
+    if(series) return {url:series.seasons[0].episodes[0].url, thumb:thumb, series:series};
+    if(direct) return {url:url, thumb:thumb, series:null};
+    var vids = files.filter(function(f){ return /\.(mp4|m4v|webm|ogv)$/i.test(f.name) && !/\.ia\.mp4$/i.test(f.name); });
+    if(!vids.length) throw new Error("No video file found in this item.");
+    vids.sort(function(a,b){ return (+b.size||0) - (+a.size||0); });
+    return {url:"https://archive.org/download/"+id+"/"+vids[0].name.split("/").map(encodeURIComponent).join("/"), thumb:thumb, series:null};
+  });
+}
+$("addForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var msg = $("addMsg"); msg.className = "msg"; msg.textContent = "Scanning item...";
+  resolveVideo($("fUrl").value.trim()).then(function(r){
+    var m = {title:$("fTitle").value.trim(), desc:$("fDesc").value.trim(), url:r.url, thumb:r.thumb, series:r.series};
+    if(r.series){
+      var total = 0; r.series.seasons.forEach(function(s){ total += s.episodes.length; });
+      if(!m.desc) m.desc = total + " episodes - " + r.series.seasons.length + " seasons";
+    }
+    movies.push(m);
+    $("grid").insertBefore(makeCard(m), $("grid").firstChild);   // appears instantly
+    filter(); $("addForm").reset();
+    msg.className = "msg ok"; msg.textContent = r.series ? ("Series added: " + r.series.seasons.length + " season(s), " + r.series.seasons.reduce(function(n,s){return n+s.episodes.length;},0) + " episodes.") : "Added to library.";
+  }).catch(function(err){ msg.textContent = "Could not add: "+err.message; });
+});
+
+/* ================= LOCK / IDLE ================= */
+$("lockBtn").addEventListener("click", function(){ location.reload(); });   // reload = back to password gate
+var idleTimer;
+function armIdle(){
+  if(!IDLE_LOCK_MINUTES) return;
+  function reset(){ clearTimeout(idleTimer); idleTimer = setTimeout(function(){ location.reload(); }, IDLE_LOCK_MINUTES*60000); }
+  ["touchstart","mousedown","keydown","scroll","play","timeupdate"].forEach(function(ev){ document.addEventListener(ev, reset, true); });
+  reset();
+}
+
+/* ================= CLOSE HANDLERS ================= */
+document.querySelectorAll("[data-close]").forEach(function(b){
+  b.addEventListener("click", function(){ var id = b.getAttribute("data-close"); id === "playerModal" ? closePlayer() : closeOv(id); });
+});
+["mgrAuth","mgrForm","playerModal"].forEach(function(id){
+  $(id).addEventListener("click", function(e){ if(e.target.id === id){ id === "playerModal" ? closePlayer() : closeOv(id); } });
+});
+document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closePlayer(); closeOv("mgrAuth"); closeOv("mgrForm"); } });
+</script>
+</body>
+</html>
