@@ -3,108 +3,126 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0b0b0f">
+<meta name="theme-color" content="#000000">
 <title>Cinema</title>
 <style>
-/* ===== Design tokens ===== */
-:root{--bg:#0b0b0f;--surface:#15151b;--surface2:#1f1f28;--border:#2c2c38;--text:#f4f4f7;--muted:#a0a0b0;--accent:#e50914;--ease:cubic-bezier(.2,.7,.2,1)}
+/* ===== Tokens: flat colors only, no gradients ===== */
+:root{
+  --bg:#000000;
+  --panel:#0d0d0f;
+  --raised:#16161a;
+  --line:#242428;
+  --text:#ffffff;
+  --muted:#8f8f99;
+  --accent:#e50914;
+  --radius:10px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;min-height:100vh;font-size:18px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;min-height:100vh;font-size:18px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit;color:inherit}
 .hidden{display:none!important}
 
-/* ===== Overlays (gate, dialogs, player) ===== */
-.overlay{position:fixed;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility .35s;z-index:100}
+/* ===== Overlays ===== */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s;z-index:100;overflow:auto}
 .overlay.open{opacity:1;visibility:visible}
-.backdrop{background:rgba(0,0,0,.88)}
-#gate{background:radial-gradient(circle at 50% 30%,#1a1a24,#0b0b0f 70%);z-index:200}
+.backdrop{background:rgba(0,0,0,.9)}
+#gate{background:#000;z-index:200}
 
-/* ===== Panels and form controls (large touch targets) ===== */
-.panel{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:520px;max-height:94vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);transform:translateY(12px) scale(.98);transition:transform .35s var(--ease)}
+/* ===== Panels ===== */
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:40px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 70px rgba(0,0,0,.7);transform:translateY(10px);transition:transform .3s var(--ease)}
 .overlay.open .panel{transform:none}
-.panel h2{font-size:1.5rem;font-weight:700;margin-bottom:6px}
-.panel p.sub{color:var(--muted);font-size:.95rem;margin-bottom:22px}
-.brand{font-size:.8rem;letter-spacing:.35em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:12px}
-.field{display:block;margin-bottom:16px}
-.field span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;letter-spacing:.05em;text-transform:uppercase}
-.input{width:100%;min-height:56px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;outline:none;transition:border-color .25s,box-shadow .25s;-webkit-appearance:none;appearance:none}
-.input:focus{border-color:#6a6a82;box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+.panel h2{font-size:1.55rem;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.panel p.sub{color:var(--muted);font-size:.95rem;margin-bottom:26px}
+.brand{font-size:.78rem;letter-spacing:.42em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:12px}
+.field{display:block;margin-bottom:18px}
+.field span{display:block;font-size:.75rem;color:var(--muted);margin-bottom:8px;letter-spacing:.08em;text-transform:uppercase}
+.input{width:100%;min-height:54px;background:#0a0a0b;border:1px solid var(--line);border-radius:10px;padding:14px 18px;outline:none;transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none}
+.input:focus{border-color:#5a5a66;background:#111114}
 textarea.input{resize:vertical;min-height:80px}
 .pwrow{position:relative}
-.pwrow .input{padding-right:90px}
-.eye{position:absolute;right:6px;top:6px;height:44px;padding:0 14px;border-radius:9px;border:0;background:var(--surface2);cursor:pointer;font-size:.85rem}
-.btn{width:100%;min-height:56px;background:var(--text);color:#0b0b0f;border:0;border-radius:12px;padding:14px;font-weight:700;cursor:pointer;transition:transform .2s var(--ease),opacity .2s}
-.btn.ghost{background:var(--surface2);color:var(--text);margin-top:10px}
-.btn:active{transform:scale(.97);opacity:.85}
-.msg{min-height:1.3em;font-size:.9rem;margin-top:12px;color:#ff6b6b}
-.msg.ok{color:#6bdc8f}
-.shake{animation:shake .45s}
+.pwrow .input{padding-right:92px}
+.eye{position:absolute;right:6px;top:6px;height:42px;padding:0 16px;border-radius:8px;border:0;background:var(--raised);cursor:pointer;font-size:.85rem;color:#d0d0d8}
+.eye:active{background:#222228}
+.btn{width:100%;min-height:54px;background:var(--text);color:#000;border:0;border-radius:10px;padding:14px;font-weight:700;letter-spacing:.01em;cursor:pointer;transition:opacity .2s,transform .15s}
+.btn:active{transform:scale(.985);opacity:.9}
+.btn.ghost{background:var(--raised);color:var(--text);margin-top:10px}
+.msg{min-height:1.3em;font-size:.9rem;margin-top:14px;color:#ff5a5f}
+.msg.ok{color:#5ad17a}
+.shake{animation:shake .4s}
 .shake .input{border-color:var(--accent)}
-@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
-.close{position:absolute;top:12px;right:12px;z-index:5;width:52px;height:52px;border-radius:50%;border:0;background:rgba(30,30,40,.9);cursor:pointer;font-size:1.2rem;transition:background .25s,transform .25s}
-.close:active{background:var(--accent);transform:scale(.92)}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.close{position:absolute;top:14px;right:14px;z-index:5;width:46px;height:46px;border-radius:50%;border:0;background:var(--raised);color:#d8d8e0;cursor:pointer;font-size:1rem;transition:background .2s,transform .2s}
+.close:active{background:var(--accent);transform:scale(.94)}
 
 /* ===== Header ===== */
-header{position:-webkit-sticky;position:sticky;top:0;z-index:50;display:-webkit-flex;display:flex;align-items:center;padding:14px 4vw;background:rgba(11,11,15,.96);border-bottom:1px solid rgba(255,255,255,.05)}
-.logo{font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:1.1rem;margin-right:20px;white-space:nowrap}
+header{position:-webkit-sticky;position:sticky;top:0;z-index:50;display:-webkit-flex;display:flex;align-items:center;padding:16px 4.5vw;background:#000;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;letter-spacing:.28em;text-transform:uppercase;font-size:1.05rem;margin-right:24px;white-space:nowrap}
 .logo b{color:var(--accent)}
-.search{-webkit-flex:1;flex:1;max-width:560px;position:relative;margin-right:14px}
+.search{-webkit-flex:1;flex:1;max-width:520px;position:relative;margin-right:14px}
 .search i{position:absolute;left:18px;top:50%;margin-top:-12px;color:var(--muted);font-style:normal;pointer-events:none}
-.search .input{padding-left:46px;border-radius:999px;background:var(--surface)}
-select.input.sort{width:auto;min-width:150px;border-radius:999px;background:var(--surface);margin-right:14px}
-.icon-btn{width:56px;height:56px;min-width:56px;border-radius:50%;background:var(--surface);border:1px solid var(--border);cursor:pointer;font-size:1.3rem;margin-left:8px;transition:transform .3s var(--ease),border-color .25s,background .25s}
-.icon-btn:active{transform:scale(.92);background:var(--surface2)}
+.search .input{padding-left:46px;border-radius:8px;background:var(--raised);border-color:transparent}
+.search .input:focus{border-color:#4a4a55;background:#1b1b20}
+select.input.sort{width:auto;min-width:158px;border-radius:8px;background:var(--raised);border-color:transparent;margin-right:12px}
+.icon-btn{width:52px;height:52px;min-width:52px;border-radius:50%;background:var(--raised);border:1px solid transparent;cursor:pointer;font-size:1.2rem;margin-left:8px;color:#e6e6ec;transition:background .2s,transform .2s,border-color .2s}
+.icon-btn:active{background:#26262d;transform:scale(.94)}
 .icon-btn.on{border-color:var(--accent)}
 
 /* ===== Gallery ===== */
-main{padding:34px 4vw 90px;max-width:1800px;margin:0 auto}
-.head{display:-webkit-flex;display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px}
-.section-title{font-size:1.6rem;font-weight:700}
-.count{color:var(--muted);font-size:.95rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-gap:24px;gap:24px}
-.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s,opacity .35s;animation:pop .5s var(--ease) both}
-.card:active{transform:scale(.97);border-color:rgba(255,255,255,.45)}
-/* Hover lift only on devices that really hover (mouse) */
-@media(hover:hover){.card:hover{transform:translateY(-8px);border-color:rgba(255,255,255,.35);box-shadow:0 18px 40px rgba(0,0,0,.65),0 0 28px rgba(229,9,20,.2)}.card:hover .poster img{transform:scale(1.05)}}
-.card.fade{opacity:0;transform:scale(.94);pointer-events:none}
+main{padding:40px 4.5vw 100px;max-width:1800px;margin:0 auto}
+.head{display:-webkit-flex;display:flex;align-items:baseline;justify-content:space-between;margin-bottom:26px}
+.section-title{font-size:clamp(1.6rem,2.2vw,2.1rem);font-weight:800;letter-spacing:-.03em}
+.count{color:var(--muted);font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-gap:26px;gap:26px}
+.card{position:relative;background:var(--raised);border:1px solid transparent;border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s,opacity .3s;animation:pop .45s var(--ease) both}
+.card:active{transform:scale(.975)}
+@media(hover:hover){
+  .card:hover{transform:translateY(-6px);border-color:#3a3a44;box-shadow:0 16px 38px rgba(0,0,0,.7)}
+  .card:hover .poster img{transform:scale(1.06)}
+}
+.card.fade{opacity:0;transform:scale(.95);pointer-events:none}
 .card.gone{display:none}
-@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
-.poster{position:relative;width:100%;padding-top:140%;background:linear-gradient(135deg,#22222c,#14141a);overflow:hidden}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.poster{position:relative;width:100%;padding-top:150%;background:#1a1a1f;overflow:hidden}
 .poster img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
-.poster .ph{position:absolute;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;align-items:center;justify-content:center;font-size:3rem;color:#3a3a48}
-.info{padding:16px 18px 20px}
-.info h3{font-size:1.08rem;font-weight:700;line-height:1.3;margin-bottom:5px}
-.info p{font-size:.88rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.remove{display:none;position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1.1rem;z-index:3}
-.manage .remove{display:block}
-.empty{color:var(--muted);text-align:center;padding:80px 0}
+.poster .ph{position:absolute;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:#3b3b46}
+.info{padding:16px 4px 6px}
+.info h3{font-size:1rem;font-weight:600;line-height:1.35;margin-bottom:4px;letter-spacing:-.01em}
+.info p{font-size:.85rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.badge{position:absolute;left:10px;top:10px;background:#000;border:1px solid #3a3a44;border-radius:6px;padding:3px 9px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;z-index:2;color:#d8d8e0}
+.empty{color:var(--muted);text-align:center;padding:90px 20px;font-size:1rem}
 
 /* ===== Player ===== */
-.player{position:relative;width:100%;max-width:1200px;background:#000;border:1px solid var(--border);border-radius:16px;overflow:hidden;transform:scale(.96);transition:transform .35s var(--ease)}
+.player{position:relative;width:100%;max-width:1200px;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;transform:scale(.97);transition:transform .3s var(--ease)}
 .overlay.open .player{transform:none}
 .player video{display:block;width:100%;max-height:68vh;background:#000}
-.bar{display:-webkit-flex;display:flex;align-items:center;padding:12px 20px;background:var(--surface)}
-.bar .t{-webkit-flex:1;flex:1;min-width:0}
-.bar h3{font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar p{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctl{min-width:54px;height:54px;margin-left:8px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:.95rem;padding:0 12px}
-.ctl:active{background:#333344}
-/* Season / episode picker */
-.series{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--surface2);border-top:1px solid var(--border)}
-.series select{max-width:220px;min-height:48px;border-radius:10px;background:var(--surface)}
-.eplist{display:flex;gap:10px;overflow-x:auto;padding:4px 0;flex:1}
-.ep{min-width:54px;height:48px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;cursor:pointer;padding:0 14px;white-space:nowrap}
-.ep.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.badge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.75);border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;z-index:2}
-/* Player fullscreen fallback sizing */
-.player:-webkit-full-screen video{max-height:calc(100vh - 80px)}
-.player:fullscreen video{max-height:calc(100vh - 80px)}
+.bar{display:-webkit-flex;display:flex;align-items:center;padding:14px 20px;background:var(--panel);border-top:1px solid var(--line)}
+.bar .t{-webkit-flex:1;flex:1;min-width:0;padding-right:8px}
+.bar h3{font-size:1.05rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar p{color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl{min-width:52px;height:50px;margin-left:8px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:#e6e6ec;cursor:pointer;font-size:.9rem;padding:0 12px;transition:background .2s}
+.ctl:active{background:#2a2a33}
 
-/* ===== Responsive: landscape-first, still fine on phones ===== */
-@media(min-width:1500px){body{font-size:20px}.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
-@media(max-height:560px){.panel{padding:22px}.player video{max-height:58vh}main{padding-top:20px}}
-@media(max-width:700px){.logo{display:none}select.input.sort{display:none}.grid{grid-template-columns:repeat(2,1fr)}}
+/* ===== Series picker ===== */
+.series{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#0a0a0b;border-top:1px solid var(--line)}
+.series select{max-width:220px;min-height:46px;border-radius:8px;background:var(--raised);border-color:transparent}
+.eplist{display:flex;gap:10px;overflow-x:auto;padding:4px 0;flex:1}
+.ep{min-width:52px;height:46px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--text);font-weight:600;cursor:pointer;padding:0 14px;white-space:nowrap;font-size:.85rem;transition:background .2s,border-color .2s}
+.ep.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ===== Library list in options ===== */
+.liblist{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow-y:auto;margin-bottom:6px}
+.librow{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0a0a0b;border:1px solid var(--line);border-radius:8px}
+.librow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.94rem}
+.librow button{min-width:42px;height:42px;border-radius:8px;border:0;background:#26262d;color:#e6e6ec;cursor:pointer;transition:background .2s}
+.librow button:active{background:var(--accent);color:#fff}
+.libempty{color:var(--muted);font-size:.9rem;padding:10px 0}
+
+/* ===== Responsive ===== */
+@media(min-width:1500px){body{font-size:19px}.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+@media(max-height:560px){.panel{padding:24px}.player video{max-height:56vh}main{padding-top:22px}}
+@media(max-width:720px){.logo{display:none}select.input.sort{display:none}.grid{grid-template-columns:repeat(2,1fr);gap:16px}.info h3{font-size:.92rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -158,19 +176,24 @@ main{padding:34px 4vw 90px;max-width:1800px;margin:0 auto}
   </form>
 </div>
 
-<!-- Add movie form -->
+<!-- Options panel (gear): add and remove movies, saved automatically -->
 <div id="mgrForm" class="overlay backdrop">
-  <form class="panel" id="addForm">
+  <div class="panel" style="max-width:620px">
     <button type="button" class="close" data-close="mgrForm">&#10005;</button>
-    <h2>&#10133; Add Movie</h2>
-    <p class="sub">Paste an Internet Archive link or a direct video URL. Remove buttons now show on every card.</p>
-    <label class="field"><span>Movie title</span><input class="input" id="fTitle" required></label>
-    <label class="field"><span>Archive link or video URL</span><input class="input" id="fUrl" required placeholder="https://archive.org/details/..."></label>
-    <label class="field"><span>Description / year (optional)</span><textarea class="input" id="fDesc"></textarea></label>
-    <button class="btn" type="submit">Add to Library</button>
-    <button class="btn ghost" type="button" id="doneBtn">Done</button>
-    <div class="msg" id="addMsg"></div>
-  </form>
+    <h2>Options</h2>
+    <p class="sub">Changes save automatically in this browser.</p>
+
+    <form id="addForm">
+      <label class="field"><span>Movie title or series name</span><input class="input" id="fTitle" required></label>
+      <label class="field"><span>Archive link or video URL</span><input class="input" id="fUrl" required placeholder="https://archive.org/details/..."></label>
+      <label class="field"><span>Description / year (optional)</span><textarea class="input" id="fDesc"></textarea></label>
+      <button class="btn" type="submit">Add to Library</button>
+      <div class="msg" id="addMsg"></div>
+    </form>
+
+    <h3 style="margin:26px 0 10px;font-size:1rem">In this library</h3>
+    <div id="libList" class="liblist"></div>
+  </div>
 </div>
 
 <!-- Player -->
@@ -202,6 +225,8 @@ const ACCESS_HASH = "5fdf299c82551b0b7ed970f4c382c4cac9d11728520ecd6dc85a1669e57
 const ADD_MOVIE_HASH = "30a28ca2e71548bee6899a512b97137cf3e329468c73bb00d36a3001a553a984";  // Password 2 (management)
 // Auto-lock after this many idle minutes (important on shared school boards). 0 = off.
 const IDLE_LOCK_MINUTES = 15;
+// Library is saved in this browser so additions and removals persist across reloads.
+const STORE_KEY = "cinema_library_v1";
 
 // Pure-JavaScript SHA-256 so it also works from a local file:// page.
 function sha256Hex(bytes){
@@ -244,7 +269,7 @@ function sha256(text){ return Promise.resolve(sha256Hex(new TextEncoder().encode
 /* The movie list is encrypted. It is unreadable until Password 1 is entered.
    To edit the starter list, decrypt in the browser, change it, then re-encrypt
    with the tool noted at the bottom of this file. */
-const ENC = {"salt": "d4997a866e7d9df31cfa8bb9d6dd4f7a", "data": "NX0eHacRz79V5RNfJK/LgIFs8YgjAOFvQX+5D95Qq5qn1XjOqUjKU3GLwGMq/OHgWxMNjwJejY4Cd1IsvwQ1yHR1mmXFTfVJSDlh4m2ttP0b1wD4ZjFgs37qNeDL1RZfw97mWxQf/ERgW3q9G2sjZYYmv40xXkEJY6sbQUtBFVHlic3o4c+n9wwI305ww7sN9nRGMqJHlt4Hq1/tvEpHnWNUDyfeHku+MYw4gx7MSuqJBI76YarJ8nfjquPbthZA8Uc6HnfPh2kjHO23z+UfIXTVr0QNVAXPFOPkaBkb/0igAi/QfkqgdvW4sQIezlLvv0zMPXBWXkuN0/84Tky1NneAiG74kAcFmOr5XhzcliONrx7c054v1CypFFwQQSxg0bxvkJozXK1hRh5i7wa0M5Hz/VSRWiBiJPVmJzj68PdBLpydId4ig0x9HsV/ZjYrZvWsZtdTl4IOkCDDCoFJjgTnkdsjDBlCsnjGbVvbHLV/dQgjk4uS+0Tq8bwyocuTvS5gIfPOaUTIA2DPcKuSS9Q5HNwgVNL/ZVeyExexo/fvWX2qvLb8P+L32dOk9kuX/ZDABFVRGb+NVJbl0foo9cd4tKVoIw2QGUJxIo1w+/jDi7GL0LwdXvxIMxDx6VVcyYx18fyyHik5mAVrBcXk+JzvZOb57Yt4YwRbgBDFd4LwQW1c2mvIfJV7te23MhYmc1hJ38gDfXdqJdQQT8SxvuTThNiLxuzS1pcRspRySg2qE+1JS2xK/54IUk3qAoR1rEsOb5qO5vz53iaJDGs+tPOO0VZlwqk7X4e64QYvp/m6UO5BHWOVbLI="};
+const ENC = {"salt":"2e6e12a0cc768ebfc27c8ec3fb127bb5","data":"gt4="};
 let movies = [];
 
 /* Decode base64 to bytes, and turn a hex string into bytes */
@@ -271,7 +296,7 @@ function $(id){ return document.getElementById(id); }
 function openOv(id){ $(id).classList.add("open"); }
 function closeOv(id){ $(id).classList.remove("open"); }
 function shake(f){ f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
-var manageMode = false, current = -1;
+var current = -1;
 
 /* Show / hide password buttons (helpful when typing long keys on a touch board) */
 document.querySelectorAll("[data-eye]").forEach(function(b){
@@ -280,6 +305,10 @@ document.querySelectorAll("[data-eye]").forEach(function(b){
     i.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show";
   });
 });
+
+/* ================= PERSISTENCE ================= */
+function loadSaved(){ try{ var s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+function saveLibrary(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(movies)); }catch(e){} }
 
 /* ================= PASSWORD GATE ================= */
 $("gateForm").addEventListener("submit", async function(e){
@@ -291,6 +320,9 @@ $("gateForm").addEventListener("submit", async function(e){
     $("gatePw").value = "";
     try { await unlockGallery(typed); }
     catch(err){ alert("Could not open the library."); return; }
+    var saved = loadSaved();
+    if(saved && saved.length) movies = saved;      // saved library wins
+    else { movies = []; saveLibrary(); }
     closeOv("gate"); $("app").classList.remove("hidden");
     setTimeout(function(){ $("gate").classList.add("hidden"); }, 400);
     render(); armIdle();
@@ -328,15 +360,7 @@ function makeCard(m){
     bd.textContent = "Series - " + n + " eps";
     el.appendChild(bd);
   }
-  var rm = document.createElement("button"); rm.className = "remove"; rm.innerHTML = "&#10005;"; rm.title = "Remove";
-  rm.addEventListener("click", function(ev){
-    ev.stopPropagation();
-    if(!confirm('Remove "'+m.title+'"?')) return;
-    movies.splice(movies.indexOf(m), 1);
-    el.classList.add("fade"); setTimeout(function(){ el.remove(); filter(); }, 350);
-  });
-
-  el.appendChild(poster); el.appendChild(info); el.appendChild(rm);
+  el.appendChild(poster); el.appendChild(info);
   el.addEventListener("click", function(){ openPlayer(m); });
   return el;
 }
@@ -454,36 +478,48 @@ $("bFull").addEventListener("click", function(){
 });
 $("video").addEventListener("ended", function(){ step(1); });  // autoplay next episode / movie
 
-/* ================= MANAGEMENT ================= */
-function setManage(on){ manageMode = on; $("mainEl").classList.toggle("manage", on); $("gearBtn").classList.toggle("on", on); }
+/* ================= MANAGEMENT / OPTIONS ================= */
+function paintLibrary(){
+  var box = $("libList"); box.innerHTML = "";
+  if(!movies.length){ box.innerHTML = '<div class="libempty">No titles yet. Add one above.</div>'; return; }
+  movies.forEach(function(m, idx){
+    var row = document.createElement("div"); row.className = "librow";
+    var t = document.createElement("span"); t.textContent = m.title;
+    var b = document.createElement("button"); b.innerHTML = "&#10005;"; b.title = "Remove";
+    b.addEventListener("click", function(){
+      if(!confirm('Remove "'+m.title+'"?')) return;
+      movies.splice(idx,1); saveLibrary(); paintLibrary(); render();
+    });
+    row.appendChild(t); row.appendChild(b); box.appendChild(row);
+  });
+}
 $("gearBtn").addEventListener("click", function(){
-  if(manageMode){ openOv("mgrForm"); return; }
-  $("mgrPw").value = ""; openOv("mgrAuth"); setTimeout(function(){ $("mgrPw").focus(); }, 150);
+  $("mgrPw").value = ""; openOv("mgrAuth");
+  var first = $("mgrAuth").querySelector("input"); if(first) setTimeout(function(){ first.focus(); }, 150);
 });
 $("mgrAuthForm").addEventListener("submit", async function(e){
   e.preventDefault();
-  let ok = false;
-  ok = (await sha256($("mgrPw").value)) === ADD_MOVIE_HASH;
+  var ok = (await sha256($("mgrPw").value)) === ADD_MOVIE_HASH;
   if(ok){
-    $("mgrPw").value = ""; closeOv("mgrAuth"); $("addMsg").textContent = ""; setManage(true); openOv("mgrForm");
+    $("mgrPw").value = ""; closeOv("mgrAuth"); $("addMsg").textContent = "";
+    paintLibrary(); openOv("mgrForm");
   } else { shake($("mgrAuthForm")); $("mgrPw").value = ""; }
 });
-$("doneBtn").addEventListener("click", function(){ closeOv("mgrForm"); });
 
 function archiveId(url){ var m = url.match(/archive\.org\/(?:details|download|embed)\/([^\/?#]+)/i); return m ? m[1] : null; }
 
-/* Turn "Episodes/Season 1/S01E03 - Name.mp4" into {season, episode, title} */
+/* Turn "Episodes/Season 1/episodename1.mp4" into {season, episode, title} */
 function epInfo(path, idx){
   var base = path.split("/").pop().replace(/\.[a-z0-9]+$/i, "");
   var sm = path.match(/season[\s._-]*(\d+)/i);
-  var em = base.match(/(?:episode|ep|e)[\s._-]*(\d{1,3})/i) || base.match(/^\s*(\d{1,3})[\s._-]/);
+  var em = base.match(/(?:episode|ep)[\s._-]*(\d{1,3})/i) || base.match(/^\s*(\d{1,3})[\s._-]/);
   return {
     season: sm ? ("Season " + sm[1]) : "Episodes",
     episode: em ? +em[1] : idx + 1,
     title: base.replace(/[._]+/g, " ").replace(/\s+/g, " ").trim()
   };
 }
-/* Build a season/episode structure from an item's file list (or null if it's one video) */
+/* Build a season/episode structure from an item's file list (or null if single video) */
 function buildSeries(files, id){
   var vids = files.filter(function(f){
     return /\.(mp4|m4v|webm|ogv)$/i.test(f.name) && !/\.ia\.mp4$/i.test(f.name) && !/thumbs/i.test(f.name);
@@ -493,7 +529,7 @@ function buildSeries(files, id){
   vids.forEach(function(f, idx){
     var e = epInfo(f.name, idx);
     var key = e.season + "|" + e.episode;
-    if(seen[key]) return;                       // skip duplicate encodes of the same episode
+    if(seen[key]) return;
     seen[key] = 1;
     seasons[e.season] = seasons[e.season] || [];
     seasons[e.season].push({num:e.episode, title:e.title, url:"https://archive.org/download/"+id+"/"+f.name.split("/").map(encodeURIComponent).join("/")});
@@ -533,10 +569,9 @@ $("addForm").addEventListener("submit", function(e){
       var total = 0; r.series.seasons.forEach(function(s){ total += s.episodes.length; });
       if(!m.desc) m.desc = total + " episodes - " + r.series.seasons.length + " seasons";
     }
-    movies.push(m);
-    $("grid").insertBefore(makeCard(m), $("grid").firstChild);   // appears instantly
-    filter(); $("addForm").reset();
-    msg.className = "msg ok"; msg.textContent = r.series ? ("Series added: " + r.series.seasons.length + " season(s), " + r.series.seasons.reduce(function(n,s){return n+s.episodes.length;},0) + " episodes.") : "Added to library.";
+    movies.push(m); saveLibrary(); paintLibrary(); render();
+    $("addForm").reset();
+    msg.className = "msg ok"; msg.textContent = r.series ? ("Series added: " + r.series.seasons.reduce(function(n,s){return n+s.episodes.length;},0) + " episodes.") : "Added and saved.";
   }).catch(function(err){ msg.textContent = "Could not add: "+err.message; });
 });
 
