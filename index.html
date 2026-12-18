@@ -228,6 +228,51 @@ html[data-view="list"] .card:hover { transform: none; }
 .skip-intro:hover { background: #fff; }
 .toast { position: absolute; bottom: 112px; left: 50%; transform: translateX(-50%); background: rgba(12,13,16,.92); border: 1px solid #303743; color: #f0f2f5; padding: 10px 18px; border-radius: 8px; font-size: 13px; }
 
+
+html[data-accent="emerald"] { --accent: #4fae86; --accent-soft: rgba(79,174,134,.15); --accent-ink: #06130e; }
+html[data-accent="ruby"] { --accent: #d4575f; --accent-soft: rgba(212,87,95,.15); --accent-ink: #1a0709; }
+html[data-accent="violet"] { --accent: #9a7bd4; --accent-soft: rgba(154,123,212,.16); --accent-ink: #100a1d; }
+
+html[data-mode="light"] {
+  --bg: #f6f5f1;
+  --bg-soft: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #edeae3;
+  --line: #ddd8ce;
+  --text: #1a1b1e;
+  --muted: #6c7076;
+  --accent-ink: #ffffff;
+  --shadow: 0 18px 40px rgba(24, 24, 24, .12);
+}
+html[data-mode="light"] .site-header { background: rgba(246,245,241,.9); }
+html[data-mode="light"] .badge { background: rgba(255,255,255,.9); color: #33302a; border-color: rgba(0,0,0,.12); }
+html[data-mode="light"] .remove-btn { background: rgba(255,255,255,.92); color: #333; border-color: rgba(0,0,0,.12); }
+html[data-mode="light"] .lock-screen { background: radial-gradient(circle at 50% 20%, #ffffff 0%, #e9e6de 70%); }
+html[data-mode="light"] .lock-card input { background: #faf9f6; }
+html[data-mode="light"] .synopsis { color: #3a3d42; }
+html[data-mode="light"] .panel, html[data-mode="light"] .lock-card { box-shadow: var(--shadow); }
+html[data-mode="light"] .btn.ghost { border-color: var(--line); }
+html[data-mode="light"] .segmented button.on { color: #5a4a10; }
+
+html[data-accent="ruby"] .segmented button.on,
+html[data-accent="emerald"] .segmented button.on,
+html[data-accent="violet"] .segmented button.on { color: var(--accent); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.card, .continue-card { animation: rise .32s ease both; }
+.card:nth-child(2n) { animation-delay: .03s; }
+.card:nth-child(3n) { animation-delay: .06s; }
+.card:nth-child(4n) { animation-delay: .09s; }
+
+.toolbar h1::after {
+  content: "";
+  display: block;
+  width: 42px; height: 2px;
+  background: var(--accent);
+  margin-top: 12px;
+}
+.ep-row:hover { transform: translateX(2px); }
+
 @media (max-width: 720px) {
   .header-inner { padding: 12px 16px; gap: 8px; }
   .brand { font-size: 17px; letter-spacing: 3px; }
@@ -398,10 +443,20 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
 
     <div class="setting">
       <div class="setting-text"><strong>Accent colour</strong><span>Buttons, highlights and focus rings</span></div>
-      <div class="segmented" id="accentPicker">
+      <div class="segmented" id="accentPicker" style="flex-wrap:wrap">
         <button type="button" data-accent="gold">Gold</button>
         <button type="button" data-accent="sapphire">Blue</button>
         <button type="button" data-accent="rose">Rose</button>
+        <button type="button" data-accent="emerald">Green</button>
+        <button type="button" data-accent="ruby">Ruby</button>
+        <button type="button" data-accent="violet">Violet</button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Appearance</strong><span>Dark for evenings, light for daylight</span></div>
+      <div class="segmented" id="modePicker">
+        <button type="button" data-mode="dark">Dark</button>
+        <button type="button" data-mode="light">Light</button>
       </div>
     </div>
     <div class="setting">
@@ -564,7 +619,7 @@ const SETTINGS_KEY = 'cinema.settings.v2';
 const PROGRESS_KEY = 'cinema.progress.v1';
 
 const $ = (id) => document.getElementById(id);
-const DEFAULT_SETTINGS = { accent: 'gold', density: 'comfortable', view: 'grid', subSize: 22, autoNext: false, reduceMotion: false };
+const DEFAULT_SETTINGS = { accent: 'gold', mode: 'dark', density: 'comfortable', view: 'grid', subSize: 22, autoNext: false, reduceMotion: false };
 
 /* ---------- storage ---------- */
 function readJSON(key, fallback) {
@@ -592,6 +647,7 @@ function saveSettings() {
 function applySettings() {
   const root = document.documentElement;
   root.dataset.accent = settings.accent;
+  root.dataset.mode = settings.mode || 'dark';
   root.dataset.density = settings.density;
   root.dataset.view = settings.view;
   root.dataset.motion = settings.reduceMotion ? 'off' : 'on';
@@ -1330,7 +1386,14 @@ async function fallbackCast() {
   toast('No TV found. On Samsung or LG, open this page in the TV browser.');
 }
 async function castCurrent() {
-  if (!(await loadCastSdk())) return fallbackCast();
+  if (!window.isSecureContext) {
+    toast('Casting needs an HTTPS address.');
+    return;
+  }
+  if (!(await loadCastSdk())) {
+    toast('Casting is blocked in this browser. Open Chrome and use its Cast menu, or use Chrome for this button.');
+    return;
+  }
   const cast = window.cast;
   try {
     castContext = castContext || cast.framework.CastContext.getInstance();
@@ -1349,13 +1412,20 @@ async function castCurrent() {
     video.pause();
     toast('Playing on TV');
   } catch (err) {
-    fallbackCast();
+    if (err && err.name === 'CancelError') return;
+    const noDevices = !window.cast.framework.CastContext.getInstance().getCurrentSession();
+    if (noDevices && (video.remote || typeof video.webkitShowPlaybackTargetPicker === 'function')) {
+      fallbackCast();
+      return;
+    }
+    toast('No Cast device found. The TV needs Chromecast built in or a Chromecast, on the same Wi-Fi, with no VPN.');
   }
 }
 
 /* ---------- settings ---------- */
 function paintSettings() {
   document.querySelectorAll('#accentPicker [data-accent]').forEach((b) => b.classList.toggle('on', b.dataset.accent === settings.accent));
+  document.querySelectorAll('#modePicker [data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === (settings.mode || 'dark')));
   document.querySelectorAll('#densityPicker [data-density]').forEach((b) => b.classList.toggle('on', b.dataset.density === settings.density));
   document.querySelectorAll('#viewPicker [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === settings.view));
   document.querySelectorAll('#subPicker [data-sub]').forEach((b) => b.classList.toggle('on', Number(b.dataset.sub) === settings.subSize));
@@ -1371,6 +1441,10 @@ $('settingsSheet').addEventListener('click', (e) => { if (e.target === $('settin
 $('accentPicker').addEventListener('click', (e) => {
   const b = e.target.closest('[data-accent]'); if (!b) return;
   settings.accent = b.dataset.accent; saveSettings(); paintSettings();
+});
+$('modePicker').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mode]'); if (!b) return;
+  settings.mode = b.dataset.mode; saveSettings(); paintSettings();
 });
 $('densityPicker').addEventListener('click', (e) => {
   const b = e.target.closest('[data-density]'); if (!b) return;
