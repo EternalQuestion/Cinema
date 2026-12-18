@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230a0b0d'/%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.5'%3E%3Crect x='4.5' y='5.5' width='15' height='13' rx='1.8'/%3E%3Cpath d='M8 5.5v13M16 5.5v13M4.5 9.5h3.5M4.5 14.5h3.5M16 9.5h3.5M16 14.5h3.5'/%3E%3C/g%3E%3C/svg%3E">
 <title>Cinema</title>
 <style>
 :root {
@@ -273,6 +274,173 @@ html[data-accent="violet"] .segmented button.on { color: var(--accent); }
 }
 .ep-row:hover { transform: translateX(2px); }
 
+
+/* edit mode */
+.edit-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+body:not(.edit) #addBtn, body:not(.edit) #fileBtn { display: none !important; }
+body:not(.edit) .remove-btn { display: none !important; }
+
+/* full screen title menu */
+.detail-panel { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; padding: 0 0 40px; border: 0; }
+.detail-panel .detail-hero { height: min(54vh, 460px); margin: 0 0 26px; }
+.detail-panel .detail-title,
+.detail-panel .meta-line,
+.detail-panel .synopsis,
+.detail-panel .detail-actions,
+.detail-panel #detailEpisodes,
+.detail-panel .ep-filters { max-width: 920px; margin-left: auto; margin-right: auto; padding-left: 28px; padding-right: 28px; }
+.detail-panel .detail-title { padding-top: 4px; }
+.detail-hero .hero-actions { position: absolute; top: 16px; right: 18px; z-index: 2; display: flex; gap: 8px; }
+.detail-hero .hero-actions .close-x { position: static; }
+
+.ep-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.chip {
+  background: transparent; border: 1px solid var(--line); color: var(--muted);
+  font-size: 12px; padding: 6px 12px; border-radius: 20px; cursor: pointer;
+}
+.chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+/* next up */
+.nextup {
+  position: absolute; right: 28px; bottom: 120px; width: 300px;
+  background: rgba(12,13,16,.94); border: 1px solid #303743; border-radius: 12px;
+  padding: 18px; color: #f2f4f7; box-shadow: var(--shadow); z-index: 4;
+}
+.nextup p { font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: #9aa3af; margin-bottom: 8px; }
+.nextup h3 { font-size: 16px; line-height: 1.3; margin-bottom: 14px; }
+.nextup-bar { height: 4px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; margin-bottom: 14px; }
+.nextup-bar span { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .95s linear; }
+.nextup-actions { display: flex; gap: 8px; }
+.nextup .btn { flex: 1; padding: 9px 12px; font-size: 13px; }
+.nextup .cancel { background: transparent; border: 1px solid rgba(255,255,255,.22); color: #dfe3e9; }
+
+/* idle */
+.player.idle { cursor: none; }
+.player.idle .player-top, .player.idle .player-tools { opacity: 0; pointer-events: none; }
+.player.idle .nextup { opacity: .35; }
+
+/* splash */
+.splash {
+  position: fixed; inset: 0; z-index: 200; background: #06070a;
+  display: flex; align-items: center; justify-content: center;
+  animation: splashOut .45s ease 1.35s forwards;
+}
+.splash .mark {
+  width: 86px; height: 86px; color: var(--accent);
+  animation: splashZoom 1.7s cubic-bezier(.22,.9,.28,1) forwards;
+}
+.splash .mark svg { width: 100%; height: 100%; stroke-width: 1.2; }
+@keyframes splashZoom {
+  0% { transform: scale(.62); opacity: 0; }
+  35% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+
+
+/* edit mode banner */
+.edit-flag {
+  display: none; align-items: center; gap: 8px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+  padding: 6px 12px; border-radius: 20px;
+}
+body.edit .edit-flag { display: inline-flex; }
+body.edit .site-header { border-bottom-color: var(--accent); }
+.edit-btn.on { box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* title menu layout */
+.detail-panel { display: block; overflow-y: auto; }
+.detail-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px;
+  max-width: 1240px; margin: 0 auto; padding: 0 28px;
+}
+@media (min-width: 1024px) {
+  .detail-layout { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 48px; padding: 0 48px; }
+  .detail-panel .detail-title, .detail-panel .meta-line,
+  .detail-panel .synopsis, .detail-panel .detail-actions { padding-left: 0; padding-right: 0; max-width: none; }
+}
+.detail-panel .detail-title, .detail-panel .meta-line,
+.detail-panel .synopsis, .detail-panel .detail-actions { max-width: none; padding-left: 0; padding-right: 0; }
+.detail-layout #detailEpisodes, .detail-layout .ep-filters { padding-left: 0; padding-right: 0; max-width: none; }
+.detail-hero { height: min(44vh, 380px); }
+.detail-hero .no-poster {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--accent); opacity: .55;
+}
+.detail-hero .no-poster svg { width: 74px; height: 74px; }
+
+/* cards fallback mark */
+.thumb .app-mark { width: 38px; height: 38px; color: var(--accent); opacity: .5; }
+
+/* hover preview */
+.thumb { position: relative; overflow: hidden; }
+.thumb video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0; transition: opacity .35s ease;
+}
+.thumb video.on { opacity: 1; }
+
+/* bigger controls on large screens */
+@media (min-width: 1280px) {
+  .btn { padding: 13px 22px; font-size: 15px; }
+  .icon-btn, .p-icon { width: 46px; height: 46px; }
+  .card-title { font-size: 16px; }
+  .ep-row { padding: 15px 10px; font-size: 15px; }
+  .chip { font-size: 13px; padding: 8px 14px; }
+}
+
+
+/* lighter base */
+:root { --bg: #0e1014; --bg-soft: #14171c; --surface: #1a1e25; --surface-2: #222831; --line: #2d333d; }
+html[data-mode="light"] { --bg: #f6f5f1; }
+
+/* faint app mark behind everything */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='.6'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center 34%;
+  background-size: min(78vmin, 720px);
+  opacity: .055;
+}
+.site-header { position: sticky; z-index: 30; }
+.toolbar, .library { position: relative; z-index: 1; }
+.lock-screen { position: fixed; z-index: 120; }
+.player { position: fixed; z-index: 90; }
+.sheet { position: fixed; z-index: 100; }
+body.auth-locked .site-header,
+body.auth-locked .toolbar,
+body.auth-locked .library { visibility: hidden; }
+body.auth-locked { overflow: hidden; }
+
+/* edit mode button */
+.edit-btn.on {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 0 22px var(--accent-soft);
+}
+
+/* markers */
+.marker-line {
+  position: absolute; left: 0; right: 0; bottom: 66px; height: 4px;
+  background: rgba(255,255,255,.12); z-index: 2; pointer-events: none;
+}
+.marker-line .mk { position: absolute; top: 0; height: 100%; opacity: .85; }
+.marker-line .mk.intro { background: #6fb1ff; }
+.marker-line .mk.credits { background: var(--accent); }
+.marker-tags {
+  position: absolute; left: 22px; bottom: 76px; display: flex; gap: 8px;
+  font-size: 11px; color: #dfe4ea; z-index: 2; pointer-events: none;
+}
+.marker-tags span { background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.18); border-radius: 4px; padding: 3px 8px; }
+.player.idle .marker-line, .player.idle .marker-tags { opacity: 0; }
+.marker-line, .marker-tags { transition: opacity .2s ease; }
+
 @media (max-width: 720px) {
   .header-inner { padding: 12px 16px; gap: 8px; }
   .brand { font-size: 17px; letter-spacing: 3px; }
@@ -291,7 +459,11 @@ html[data-accent="violet"] .segmented button.on { color: var(--accent); }
 html[data-motion="off"] * { transition: none !important; animation: none !important; }
 </style>
 </head>
-<body>
+<body class="auth-locked">
+
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="mark"><svg class="icon"><use href="#i-film"/></svg></div>
+</div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
@@ -303,6 +475,7 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
   <symbol id="i-cast" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 18a4 4 0 0 0-4-4M8 21a7 7 0 0 0-7-7"/></symbol>
   <symbol id="i-cc" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M11 10.5a2.5 2.5 0 1 0 0 3M18 10.5a2.5 2.5 0 1 0 0 3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
@@ -328,9 +501,11 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
 <header class="site-header">
   <div class="header-inner">
     <div class="brand"><svg class="icon"><use href="#i-film"/></svg>Cinema</div>
+    <span class="edit-flag"><svg class="icon icon-sm"><use href="#i-pencil"/></svg>Edit mode</span>
     <div class="header-actions">
       <button class="btn ghost hidden" id="fileBtn"><svg class="icon icon-sm"><use href="#i-upload"/></svg>Open file</button>
       <button class="btn hidden" id="addBtn"><svg class="icon icon-sm"><use href="#i-plus"/></svg>Add title</button>
+      <button class="icon-btn edit-btn" id="editBtn" title="Edit mode" aria-label="Edit mode"><svg class="icon"><use href="#i-pencil"/></svg></button>
       <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-sliders"/></svg></button>
       <button class="icon-btn" id="gearBtn" title="Admin access" aria-label="Admin access"><svg class="icon"><use href="#i-gear"/></svg></button>
       <input type="file" id="fileInput" accept="video/*" hidden>
@@ -372,10 +547,15 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
 
 <!-- details -->
 <div class="sheet hidden" id="detailSheet">
-  <div class="panel wide">
+  <div class="panel detail-panel">
     <div class="detail-hero" id="detailHero">
-      <button type="button" class="close-x" id="detailClose" aria-label="Close"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+      <div class="hero-actions">
+        <button type="button" class="close-x hidden" id="detailEdit" aria-label="Edit title"><svg class="icon icon-sm"><use href="#i-pencil"/></svg></button>
+        <button type="button" class="close-x" id="detailClose" aria-label="Close"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+      </div>
     </div>
+    <div class="detail-layout">
+      <div class="detail-info">
     <h2 class="detail-title" id="detailTitle"></h2>
     <div class="meta-line" id="detailMeta"></div>
     <p class="synopsis" id="detailSynopsis"></p>
@@ -384,8 +564,40 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
       <button class="btn ghost hidden" id="detailSubs"><svg class="icon icon-sm"><use href="#i-cc"/></svg>Find subtitles</button>
       <button class="btn ghost hidden" id="detailOpen"><svg class="icon icon-sm"><use href="#i-external"/></svg>Source page</button>
     </div>
+      </div>
+      <div class="detail-episodes">
+    <div class="ep-filters hidden" id="epFilters">
+      <button type="button" class="chip on" data-filter="all">All</button>
+      <button type="button" class="chip" data-filter="unwatched">Unwatched</button>
+      <button type="button" class="chip" data-filter="progress">In progress</button>
+      <button type="button" class="chip" data-filter="watched">Watched</button>
+      <button type="button" class="chip" data-filter="intro">Has intro</button>
+    </div>
     <div id="detailEpisodes"></div>
+      </div>
+    </div>
   </div>
+</div>
+
+<!-- edit title -->
+<div class="sheet hidden" id="editSheet">
+  <form class="panel" id="editForm">
+    <div class="panel-head">
+      <h2>Edit title</h2>
+      <button type="button" class="close-x" id="editClose" aria-label="Close"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="panel-sub">Changes save to this browser only.</p>
+    <div class="field"><label for="editTitle">Title</label><input id="editTitle" type="text" required></div>
+    <div class="field"><label for="editRuntime">Runtime</label><input id="editRuntime" type="text" placeholder="1h 42m"></div>
+    <div class="field"><label for="editPoster">Poster link</label><input id="editPoster" type="url" placeholder="https://..."></div>
+    <div class="field"><label for="editDesc">Synopsis</label><textarea id="editDesc" rows="5"></textarea></div>
+    <p class="form-status" id="editStatus" role="status"></p>
+    <div class="panel-actions">
+      <button type="submit" class="btn">Save changes</button>
+      <button type="button" class="btn ghost" id="editCancel">Cancel</button>
+      <button type="button" class="btn ghost" id="editDelete" style="margin-left:auto;color:#f0a0a0;border-color:rgba(224,90,90,.45)">Delete title</button>
+    </div>
+  </form>
 </div>
 
 <!-- add -->
@@ -402,6 +614,11 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
       <input id="linkInput" type="url" placeholder="https://archive.org/details/..." required>
     </div>
     <div class="field">
+      <label for="posterInput">Custom picture link</label>
+      <input id="posterInput" type="url" placeholder="https://... (optional)">
+      <p class="field-note">Used as the artwork and preview image for this title.</p>
+    </div>
+    <div class="field">
       <label for="titleInput">Title override</label>
       <input id="titleInput" type="text" placeholder="Optional, uses the page title by default">
     </div>
@@ -414,15 +631,9 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
       <input type="file" id="subFile" accept=".vtt,text/vtt" hidden>
       <textarea id="subText" rows="5" class="hidden" placeholder="Paste SubRip or WebVTT here" style="margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea>
     </div>
-    <div class="row-2">
-      <div class="field">
-        <label for="introStartInput">Intro starts</label>
-        <input id="introStartInput" type="text" placeholder="mm:ss or seconds">
-      </div>
-      <div class="field">
-        <label for="introEndInput">Intro ends</label>
-        <input id="introEndInput" type="text" placeholder="mm:ss or seconds">
-      </div>
+    <div class="field">
+      <label for="introEndInput">Intro ends at</label>
+      <input id="introEndInput" type="text" placeholder="mm:ss, intros start at 0:00">
     </div>
     <p class="form-status" id="addStatus" role="status"></p>
     <div class="panel-actions">
@@ -484,6 +695,18 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
     <div class="setting">
       <div class="setting-text"><strong>Autoplay next episode</strong><span>Continue a series without pressing play</span></div>
       <label class="switch"><input type="checkbox" id="autoNext"><span></span></label>
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Interface sounds</strong><span>Soft clicks for buttons and actions</span></div>
+      <label class="switch"><input type="checkbox" id="soundFx"><span></span></label>
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Sound volume</strong><span>Interface click loudness</span></div>
+      <input type="range" id="soundVol" min="0" max="100" step="5" value="60" style="width:130px;accent-color:var(--accent)">
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Hover previews</strong><span>Short muted clip when you rest on a card</span></div>
+      <label class="switch"><input type="checkbox" id="hoverPrev"><span></span></label>
     </div>
     <div class="setting">
       <div class="setting-text"><strong>Reduce motion</strong><span>Turns off hover and transition effects</span></div>
@@ -576,6 +799,19 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
   </form>
 </div>
 
+<!-- switch episode -->
+<div class="sheet hidden" id="switchSheet">
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="switchTitle">Change episode</h2>
+      <button type="button" class="close-x" id="switchClose" aria-label="Close"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="panel-sub" id="switchSub">Pick another episode. Picture in picture keeps playing.</p>
+    <div class="segmented" id="switchSeasons" style="margin-bottom:14px"></div>
+    <div id="switchList"></div>
+  </div>
+</div>
+
 <!-- player -->
 <div class="player hidden" id="player">
   <video id="video" playsinline controls preload="metadata" x-webkit-airplay="allow"></video>
@@ -587,12 +823,31 @@ html[data-motion="off"] * { transition: none !important; animation: none !import
     <button class="p-icon" id="moreBtn" aria-label="More options"><svg class="icon"><use href="#i-more"/></svg></button>
   </div>
   <div class="player-menu hidden" id="playerMenu">
+    <button type="button" id="episodesBtn">Change episode</button>
     <button type="button" id="addSubsBtn">Add subtitles</button>
-    <button type="button" id="introStartBtn">Set intro start here</button>
     <button type="button" id="introEndBtn">Set intro end here</button>
-    <button type="button" id="introClearBtn">Clear intro markers</button>
+    <button type="button" id="creditsBtn">Set credits start here</button>
+    <button type="button" id="introClearBtn">Clear markers</button>
   </div>
   <button class="skip-intro hidden" id="skipIntro">Skip Intro</button>
+  <div class="marker-line hidden" id="markerLine">
+    <span class="mk intro" id="mkIntro"></span>
+    <span class="mk credits" id="mkCredits"></span>
+  </div>
+  <div class="marker-tags hidden" id="markerTags">
+    <span id="tagIntro"></span><span id="tagCredits"></span>
+  </div>
+
+  <div class="nextup hidden" id="nextUp">
+    <p>Up next</p>
+    <h3 id="nextUpTitle"></h3>
+    <div class="nextup-bar hidden" id="nextUpBar"><span id="nextUpFill"></span></div>
+    <div class="nextup-actions">
+      <button type="button" class="btn" id="nextUpBtn">Play next</button>
+      <button type="button" class="cancel" id="nextUpCancel">Cancel</button>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
 </div>
 
@@ -619,7 +874,7 @@ const SETTINGS_KEY = 'cinema.settings.v2';
 const PROGRESS_KEY = 'cinema.progress.v1';
 
 const $ = (id) => document.getElementById(id);
-const DEFAULT_SETTINGS = { accent: 'gold', mode: 'dark', density: 'comfortable', view: 'grid', subSize: 22, autoNext: false, reduceMotion: false };
+const DEFAULT_SETTINGS = { accent: 'gold', mode: 'dark', density: 'comfortable', view: 'grid', subSize: 22, autoNext: false, reduceMotion: false, sound: true, previews: true, volume: 60 };
 
 /* ---------- storage ---------- */
 function readJSON(key, fallback) {
@@ -634,6 +889,7 @@ function writeJSON(key, value) {
 }
 
 let items = readJSON(ITEMS_KEY, []);
+let editMode = false;
 let settings = Object.assign({}, DEFAULT_SETTINGS, readJSON(SETTINGS_KEY, {}));
 let progress = readJSON(PROGRESS_KEY, {});
 
@@ -660,6 +916,35 @@ async function sha256(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 const isAdmin = () => sessionStorage.getItem('cinema.admin') === '1';
+
+/* ---------- sound ---------- */
+let audioCtx = null;
+function playSound(kind) {
+  if (!settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const notes = kind === 'brand' ? [392, 523.25, 659.25] : kind === 'success' ? [523.25, 783.99] : kind === 'error' ? [196, 155] : [420];
+    notes.forEach((freq, index) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, now + index * 0.07);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.001, 0.09 * ((settings.volume ?? 60) / 100)), now + index * 0.07 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.07 + 0.16);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now + index * 0.07);
+      osc.stop(now + index * 0.07 + 0.18);
+    });
+  } catch (e) {}
+}
+
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('button, .card, .continue-card, .chip');
+  if (target) playSound('click');
+}, true);
 
 /* ---------- helpers ---------- */
 function escapeHtml(v) {
@@ -700,7 +985,9 @@ function subtitleFor(item) {
   return 'Film';
 }
 function progressKey(item, episode) {
-  return episode ? `${item.id}:s${episode.season}e${episode.ep}` : item.id;
+  if (!episode) return item.id;
+  if (episode.part) return `${item.id}:p${episode.part}`;
+  return `${item.id}:s${episode.season}e${episode.ep}`;
 }
 function continueEntries() {
   return Object.entries(progress)
@@ -712,7 +999,13 @@ function continueEntries() {
 
 /* ---------- archive ---------- */
 const VIDEO_EXT = /\.(mp4|m4v|ogv|ogg|webm)$/i;
-const EP_PATTERNS = [/s(\d{1,2})[ ._-]?e(\d{1,3})/i, /(\d{1,2})x(\d{1,3})/i, /(?:episode|ep)[ ._-]?(\d{1,3})/i];
+const EP_PATTERNS = [
+  /s(\d{1,2})[ ._-]*e(?:p)?(\d{1,3})/i,
+  /season[ ._-]*(\d{1,2})[^0-9]{0,12}(?:episode|ep|e)[ ._-]*(\d{1,3})/i,
+  /(\d{1,2})x(\d{1,3})/i,
+  /(?:episode|ep)[ ._-]*(\d{1,3})/i,
+  /(?:^|[^a-z0-9])e[ ._-]?(\d{1,3})(?:[^0-9]|$)/i
+];
 
 function archiveId(raw) {
   try {
@@ -726,11 +1019,16 @@ function archiveId(raw) {
 function fileUrl(id, name) { return `https://archive.org/download/${id}/${encodeURIComponent(name)}`; }
 function prettify(name) { return name.replace(VIDEO_EXT, '').replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 function detectEpisode(name) {
+  const clean = name.replace(VIDEO_EXT, '');
   for (const pattern of EP_PATTERNS) {
-    const m = name.match(pattern);
+    const m = clean.match(pattern);
     if (m) return m.length === 3 ? { season: +m[1], ep: +m[2] } : { season: 1, ep: +m[1] };
   }
   return null;
+}
+
+function naturalCompare(a, b) {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 }
 function stripHtml(text) {
   return String(text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -783,6 +1081,30 @@ async function resolveArchive(raw) {
       poster: `https://archive.org/services/img/${id}`, type: 'series',
       description, seasons, added: Date.now()
     };
+  }
+
+  if (videos.length > 1) {
+    const ordered = [...videos].sort((a, b) => naturalCompare(a.name, b.name));
+    const parts = ordered.map((file, index) => ({
+      part: index + 1,
+      title: prettify(file.name) || `Part ${index + 1}`,
+      url: fileUrl(id, file.name),
+      duration: humanTime(Number(file.length))
+    }));
+    const totalSeconds = ordered.reduce((sum, file) => sum + (Number(file.length) || 0), 0);
+    const multi = {
+      id: `ia-${id}`, title: title || id, source: 'archive', identifier: id,
+      poster: `https://archive.org/services/img/${id}`, type: 'movie',
+      url: parts[0].url, parts, description,
+      runtime: totalSeconds ? humanTime(totalSeconds) : undefined,
+      added: Date.now()
+    };
+    const firstSub = pickSubtitle(subs, ordered[0].name);
+    if (firstSub) {
+      multi.subtitleUrl = fileUrl(id, firstSub.name);
+      multi.subtitleFormat = /\.srt$/i.test(firstSub.name) ? 'srt' : 'vtt';
+    }
+    return multi;
   }
 
   const main = videos.sort((a, b) => Number(b.size || 0) - Number(a.size || 0))[0];
@@ -853,7 +1175,7 @@ function renderContinue() {
 
   $('continueRow').innerHTML = entries.map(({ entry, item }) => {
     const poster = safeUrl(item.poster, true);
-    const label = entry.season ? `S${entry.season} E${entry.ep}` : 'Film';
+    const label = entry.season ? `S${entry.season} E${entry.ep}` : (entry.part ? `Part ${entry.part}` : 'Film');
     const pct = Math.max(4, Math.min(100, Math.round((entry.progress || 0) * 100)));
     return `<article class="continue-card" data-resume="${entry.key}" tabindex="0">
       <div class="continue-thumb" ${poster ? `style="background-image:url('${poster}')"` : ''}>${poster ? '' : icon('i-play')}</div>
@@ -867,6 +1189,7 @@ function renderContinue() {
 }
 
 function render() {
+  stopPreviewSoon();
   const filtered = items.filter((item) => item.title.toLowerCase().includes(query.toLowerCase()));
   const episodes = items.reduce((sum, item) => sum + (item.seasons ? item.seasons.reduce((n, s) => n + s.episodes.length, 0) : 0), 0);
   $('count').textContent = items.length
@@ -881,7 +1204,7 @@ function render() {
       ? `<button class="remove-btn" data-remove="${item.id}" aria-label="Remove ${escapeHtml(item.title)}">${icon('i-trash', 'icon-sm')}</button>`
       : '';
     return `<article class="card" data-id="${item.id}" tabindex="0" role="button" aria-label="${escapeHtml(item.title)}">
-      ${poster ? `<div class="thumb" style="background-image:url('${poster}')"></div>` : `<div class="thumb">${icon('i-play')}</div>`}
+      ${poster ? `<div class="thumb" style="background-image:url('${poster}')" data-preview="${item.id}"></div>` : `<div class="thumb" data-preview="${item.id}">${icon('i-film', 'app-mark')}</div>`}
       ${badge}
       <div class="card-body">
         <div class="card-title">${escapeHtml(item.title)}</div>
@@ -893,8 +1216,8 @@ function render() {
 
   renderContinue();
 
-  $('addBtn').classList.toggle('hidden', !isAdmin());
-  $('fileBtn').classList.toggle('hidden', !isAdmin());
+  document.body.classList.toggle('edit', editMode && isAdmin());
+  $('editBtn').classList.toggle('on', editMode && isAdmin());
   $('gearBtn').classList.toggle('on', isAdmin());
   $('lockAdminBtn').classList.toggle('hidden', !isAdmin());
   $('adminState').textContent = isAdmin()
@@ -905,14 +1228,24 @@ function render() {
 /* ---------- details ---------- */
 let detailItem = null;
 let detailEpisode = null;
+let detailPart = null;
 
 function openDetails(item) {
   detailItem = item;
   detailEpisode = item.type === 'series' && item.seasons && item.seasons.length
     ? item.seasons[0].episodes[0] : null;
+  detailPart = item.parts && item.parts.length ? item.parts[0] : null;
 
   const poster = safeUrl(item.poster, true);
   $('detailHero').style.backgroundImage = poster ? `url('${poster}')` : 'none';
+  const oldMark = $('detailHero').querySelector('.no-poster');
+  if (oldMark) oldMark.remove();
+  if (!poster) {
+    const mark = document.createElement('div');
+    mark.className = 'no-poster';
+    mark.innerHTML = icon('i-film');
+    $('detailHero').prepend(mark);
+  }
   $('detailTitle').textContent = item.title;
 
   const meta = [];
@@ -934,16 +1267,62 @@ function openDetails(item) {
   $('detailOpen').classList.toggle('hidden', !source);
   $('detailOpen').onclick = () => source && window.open(source, '_blank', 'noopener');
 
+  $('detailEdit').classList.toggle('hidden', !(editMode && isAdmin()));
+
   const hasCaptions = Boolean(item.subtitleUrl) || Boolean(item.seasons && item.seasons.some((season) => season.episodes.some((ep) => ep.subtitleUrl)));
   $('detailSubs').classList.toggle('hidden', !item.identifier || hasCaptions);
 
+  $('epFilters').classList.toggle('hidden', !(item.seasons && item.seasons.length));
+  setEpisodeFilter('all');
   renderDetailEpisodes();
   updateDetailPlayLabel();
   openSheet($('detailSheet'));
 }
 
+let episodeFilter = 'all';
+
+function setEpisodeFilter(filter) {
+  episodeFilter = filter;
+  document.querySelectorAll('#epFilters [data-filter]').forEach((chip) => {
+    chip.classList.toggle('on', chip.dataset.filter === filter);
+  });
+}
+
+function episodeVisible(item, ep) {
+  if (episodeFilter === 'all') return true;
+  const saved = progress[progressKey(item, ep)];
+  const watched = saved && saved.progress >= 0.95;
+  const inProgress = saved && saved.progress > 0.02 && saved.progress < 0.95;
+  if (episodeFilter === 'unwatched') return !watched;
+  if (episodeFilter === 'watched') return Boolean(watched);
+  if (episodeFilter === 'intro') return Boolean(ep.intro && ep.intro.end > 0);
+  return inProgress;
+}
+
 function renderDetailEpisodes() {
   const box = $('detailEpisodes');
+
+  if (detailItem && Array.isArray(detailItem.parts) && detailItem.parts.length > 1) {
+    box.innerHTML = `<div class="ep-block">
+      <div class="ep-head"><h3>Parts</h3><span class="card-sub">${detailItem.parts.length} files in this item</span></div>
+      ${detailItem.parts.map((part) => `<button type="button" class="ep-row ${detailPart && detailPart.part === part.part ? 'active' : ''}" data-part="${part.part}">
+        <span class="ep-num">${part.part}</span>
+        <span class="ep-name">${escapeHtml(part.title)}</span>
+        <span class="ep-dur">${escapeHtml(part.duration || '')}</span>
+      </button>`).join('')}
+    </div>`;
+
+    box.querySelectorAll('[data-part]').forEach((row) => {
+      row.addEventListener('click', () => {
+        const number = Number(row.dataset.part);
+        detailPart = detailItem.parts.find((part) => part.part === number) || detailPart;
+        renderDetailEpisodes();
+        updateDetailPlayLabel();
+      });
+    });
+    return;
+  }
+
   if (!detailItem || detailItem.type !== 'series' || !detailItem.seasons) {
     box.innerHTML = '';
     return;
@@ -952,7 +1331,7 @@ function renderDetailEpisodes() {
   box.innerHTML = detailItem.seasons.map((season, index) => `
     <div class="ep-block" ${index === 0 ? '' : 'style="margin-top:18px"'}>
       <div class="ep-head"><h3>Season ${season.season}</h3><span class="card-sub">${season.episodes.length} episodes</span></div>
-      ${season.episodes.map((ep) => {
+      ${season.episodes.filter((ep) => episodeVisible(detailItem, ep)).map((ep) => {
         const key = progressKey(detailItem, ep);
         const saved = progress[key];
         const active = detailEpisode && detailEpisode.season === ep.season && detailEpisode.ep === ep.ep;
@@ -980,6 +1359,10 @@ function renderDetailEpisodes() {
 
 function updateDetailPlayLabel() {
   if (!detailItem) return;
+  if (Array.isArray(detailItem.parts) && detailItem.parts.length > 1) {
+    $('detailPlayLabel').textContent = detailPart ? `Play part ${detailPart.part}` : 'Play';
+    return;
+  }
   if (detailItem.type === 'series' && detailEpisode) {
     $('detailPlayLabel').textContent = `Play S${detailEpisode.season} E${detailEpisode.ep}`;
   } else if (detailItem.type === 'series') {
@@ -993,7 +1376,8 @@ function updateDetailPlayLabel() {
 $('detailPlay').addEventListener('click', () => {
   if (!detailItem) return;
   closeSheet($('detailSheet'));
-  openPlayer(detailItem, detailEpisode);
+  const target = detailEpisode || detailPart || null;
+  openPlayer(detailItem, target);
 });
 
 $('detailClose').addEventListener('click', () => closeSheet($('detailSheet')));
@@ -1048,6 +1432,9 @@ $('addForm').addEventListener('submit', async (e) => {
     const override = $('titleInput').value.trim();
     if (override) item.title = override;
 
+    const customPoster = safeUrl($('posterInput').value.trim(), true);
+    if (customPoster) item.poster = customPoster;
+
     const pastedSub = $('subText').value.trim();
     const remoteSub = safeUrl($('subInput').value.trim());
     if (pastedSub) {
@@ -1061,9 +1448,8 @@ $('addForm').addEventListener('submit', async (e) => {
       item.subtitleFormat = /\.srt$/i.test(remoteSub) ? 'srt' : 'vtt';
     }
 
-    const start = parseTime($('introStartInput').value);
     const end = parseTime($('introEndInput').value);
-    if (start !== null && end !== null && end > start) item.intro = { start, end };
+    if (end !== null && end > 0) item.intro = { start: 0, end };
 
     items = [item, ...items.filter((x) => x.id !== item.id)];
     saveItems();
@@ -1092,6 +1478,83 @@ $('fileInput').addEventListener('change', () => {
   render();
   openPlayer(item, null);
   $('fileInput').value = '';
+});
+
+/* ---------- edit mode ---------- */
+$('editBtn').addEventListener('click', async () => {
+  if (!isAdmin()) {
+    $('adminError').textContent = '';
+    $('adminInput').value = '';
+    openSheet($('adminSheet'));
+    $('adminInput').focus();
+    toast('Unlock admin to edit');
+    return;
+  }
+  editMode = !editMode;
+  render();
+  if (detailItem) $('detailEdit').classList.toggle('hidden', !editMode);
+  playSound(editMode ? 'success' : 'click');
+  toast(editMode ? 'Edit mode on' : 'Edit mode off');
+});
+
+/* ---------- title editor ---------- */
+$('detailEdit').addEventListener('click', () => {
+  if (!detailItem) return;
+  $('editTitle').value = detailItem.title || '';
+  $('editRuntime').value = detailItem.runtime || '';
+  $('editPoster').value = detailItem.poster || '';
+  $('editDesc').value = detailItem.description || '';
+  $('editStatus').textContent = '';
+  openSheet($('editSheet'));
+});
+
+$('editClose').addEventListener('click', () => closeSheet($('editSheet')));
+$('editCancel').addEventListener('click', () => closeSheet($('editSheet')));
+$('editSheet').addEventListener('click', (e) => { if (e.target === $('editSheet')) closeSheet($('editSheet')); });
+
+$('editForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!detailItem) return;
+  const title = $('editTitle').value.trim();
+  if (!title) { $('editStatus').textContent = 'A title is required.'; return; }
+
+  items = items.map((item) => item.id !== detailItem.id ? item : {
+    ...item,
+    title,
+    runtime: $('editRuntime').value.trim() || undefined,
+    poster: safeUrl($('editPoster').value.trim(), true) || undefined,
+    description: $('editDesc').value.trim() || undefined
+  });
+
+  saveItems();
+  detailItem = items.find((x) => x.id === detailItem.id) || detailItem;
+  closeSheet($('editSheet'));
+  render();
+  openDetails(detailItem);
+  toast('Title updated');
+});
+
+$('editDelete').addEventListener('click', async () => {
+  if (!detailItem) return;
+  const ok = await confirmDialog(
+    'Delete this title?',
+    `"${detailItem.title}" and its watch progress will be removed. This cannot be undone.`,
+    'Delete title'
+  );
+  if (!ok) return;
+  items = items.filter((x) => x.id !== detailItem.id);
+  saveItems();
+  closeSheet($('editSheet'));
+  closeSheet($('detailSheet'));
+  render();
+  toast('Title deleted');
+});
+
+document.querySelectorAll('#epFilters [data-filter]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    setEpisodeFilter(chip.dataset.filter);
+    renderDetailEpisodes();
+  });
 });
 
 /* ---------- grid events ---------- */
@@ -1156,6 +1619,9 @@ const video = $('video');
 const playerEl = $('player');
 let current = null;
 let intro = null;
+let credits = null;
+let nextUpDismissed = false;
+let nextUpTimer = null;
 let toastTimer = null;
 
 function toast(message) {
@@ -1173,14 +1639,21 @@ function nextEpisode(item, episode) {
   return index >= 0 && index < flat.length - 1 ? flat[index + 1] : null;
 }
 
-async function openPlayer(item, episode) {
+async function openPlayer(item, episode, keepPip, startAtZero) {
   current = { item, episode, key: progressKey(item, episode) };
   intro = (episode && episode.intro) || item.intro || null;
+  credits = (episode && episode.credits) || item.credits || null;
+  nextUpDismissed = false;
+  clearInterval(nextUpTimer);
+  $('nextUp').classList.add('hidden');
+  setTimeout(() => { $('markerLine').classList.add('hidden'); $('markerTags').classList.add('hidden'); }, 0);
 
   const src = safeUrl(episode ? episode.url : item.url, true);
   if (!src) { toast('This title has no playable link.'); return; }
 
-  $('playerTitle').textContent = episode ? `${item.title} - S${episode.season} E${episode.ep}` : item.title;
+  $('playerTitle').textContent = episode
+    ? (episode.season ? `${item.title} - S${episode.season} E${episode.ep}` : `${item.title} - ${episode.title || 'Part ' + episode.part}`)
+    : item.title;
 
   while (video.firstChild) video.removeChild(video.firstChild);
   const sub = await subtitleTrackUrl({
@@ -1209,33 +1682,47 @@ async function openPlayer(item, episode) {
   const saved = progress[current.key];
   const restore = () => {
     video.removeEventListener('loadedmetadata', restore);
-    if (saved && saved.time > 10 && saved.time < (video.duration || Infinity) - 20) {
+    if (startAtZero) {
+      video.currentTime = 0;
+    } else if (saved && saved.time > 10 && saved.time < (video.duration || Infinity) - 20) {
       video.currentTime = saved.time;
       toast('Resumed where you left off');
     }
     video.play().catch(() => {});
+    if (keepPip && document.pictureInPictureEnabled && !document.pictureInPictureElement) {
+      video.requestPictureInPicture().catch(() => {});
+    }
   };
   video.addEventListener('loadedmetadata', restore);
 
   playerEl.classList.remove('hidden');
-  playerEl.classList.add('show-ui');
   document.body.classList.add('locked');
-  setTimeout(() => playerEl.classList.remove('show-ui'), 3000);
+  wakeControls();
 }
 
-function closePlayer() {
+function closePlayer(goToLibrary) {
+  const finished = current ? current.item : null;
   video.pause();
   video.removeAttribute('src');
   video.load();
   playerEl.classList.add('hidden');
+  playerEl.classList.remove('idle', 'show-ui');
   $('playerMenu').classList.add('hidden');
+  $('nextUp').classList.add('hidden');
+  clearInterval(nextUpTimer);
   document.body.classList.remove('locked');
   $('skipIntro').classList.add('hidden');
-  render();
+  saveProgress();
   current = null;
+
+  if (finished && !goToLibrary) {
+    const fresh = items.find((x) => x.id === finished.id);
+    if (fresh) { openDetails(fresh); return; }
+  }
+  render();
 }
 
-$('backBtn').addEventListener('click', closePlayer);
+$('backBtn').addEventListener('click', () => closePlayer(false));
 $('castBtn').addEventListener('click', castCurrent);
 $('moreBtn').addEventListener('click', () => $('playerMenu').classList.toggle('hidden'));
 
@@ -1261,54 +1748,77 @@ $('skipIntro').addEventListener('click', () => {
 
 function persistIntro() {
   if (!current) return;
-  if (current.episode) {
-    items = items.map((item) => {
-      if (item.id !== current.item.id || !item.seasons) return item;
-      return {
-        ...item,
-        seasons: item.seasons.map((s) => ({
-          ...s,
-          episodes: s.episodes.map((ep) =>
-            ep.season === current.episode.season && ep.ep === current.episode.ep
-              ? { ...ep, intro: intro || undefined } : ep)
-        }))
-      };
-    });
-  } else {
-    items = items.map((item) => (item.id === current.item.id ? { ...item, intro: intro || undefined } : item));
-  }
+
+  const patch = (target) => ({
+    ...target,
+    intro: intro && intro.end > 0 ? { start: 0, end: intro.end } : undefined,
+    credits: credits && credits.start > 0 ? { start: credits.start } : undefined
+  });
+
+  items = items.map((item) => {
+    if (item.id !== current.item.id) return item;
+    if (item.seasons && item.seasons.length) {
+      const seasons = item.seasons.map((season) => ({
+        ...season,
+        episodes: season.episodes.map((ep) => patch(ep))
+      }));
+      return patch({ ...item, seasons });
+    }
+    return patch(item);
+  });
+
   current.item = items.find((x) => x.id === current.item.id) || current.item;
+  const season = current.item.seasons && current.episode
+    ? current.item.seasons.find((s) => s.season === current.episode.season) : null;
+  const fresh = season ? season.episodes.find((ep) => ep.ep === current.episode.ep) : current.item;
+  if (fresh) current.episode = fresh;
   saveItems();
 }
 
-$('introStartBtn').addEventListener('click', () => {
-  const start = Math.max(0, Math.floor(video.currentTime));
-  intro = { start, end: intro && intro.end > start ? intro.end : start + 30 };
+$('introEndBtn').addEventListener('click', () => {
+  const end = Math.max(1, Math.floor(video.currentTime));
+  intro = { start: 0, end };
   persistIntro();
   $('playerMenu').classList.add('hidden');
-  toast(`Intro starts at ${start} seconds`);
+  toast(`Intro ends at ${end}s, applied to every episode`);
 });
 
-$('introEndBtn').addEventListener('click', () => {
-  const end = Math.max(0, Math.floor(video.currentTime));
-  const start = intro ? intro.start : Math.max(0, end - 30);
-  intro = { start: Math.min(start, end - 1), end };
+$('creditsBtn').addEventListener('click', () => {
+  const start = Math.max(1, Math.floor(video.currentTime));
+  credits = { start };
   persistIntro();
   $('playerMenu').classList.add('hidden');
-  toast(`Intro ends at ${end} seconds`);
+  nextUpDismissed = false;
+  toast(`Credits start at ${start}s, applied to every episode`);
 });
 
 $('introClearBtn').addEventListener('click', () => {
   intro = null;
+  credits = null;
   persistIntro();
   $('playerMenu').classList.add('hidden');
   $('skipIntro').classList.add('hidden');
-  toast('Intro markers cleared');
+  $('nextUp').classList.add('hidden');
+  toast('Markers cleared for every episode');
 });
 
 video.addEventListener('timeupdate', () => {
-  if (intro && intro.end > intro.start) {
-    $('skipIntro').classList.toggle('hidden', !(video.currentTime >= intro.start && video.currentTime < intro.end));
+  if (intro && intro.end > 0) {
+    $('skipIntro').classList.toggle('hidden', !(video.currentTime < intro.end));
+  } else {
+    $('skipIntro').classList.add('hidden');
+  }
+
+  updateMarkers();
+
+  if (credits && credits.start > 0 && current && current.episode) {
+    const inside = video.currentTime >= credits.start;
+    if (!inside) {
+      nextUpDismissed = false;
+      hideNextUp();
+    } else if (!nextUpDismissed && $('nextUp').classList.contains('hidden')) {
+      showNextUp();
+    }
   }
 
   if (!current || !video.duration) return;
@@ -1316,8 +1826,9 @@ video.addEventListener('timeupdate', () => {
     progress[current.key] = {
       itemId: current.item.id,
       title: current.item.title,
-      season: current.episode ? current.episode.season : null,
-      ep: current.episode ? current.episode.ep : null,
+      season: current.episode && !current.episode.part ? current.episode.season : null,
+      ep: current.episode && !current.episode.part ? current.episode.ep : null,
+      part: current.episode && current.episode.part ? current.episode.part : null,
       time: video.currentTime,
       duration: video.duration,
       progress: video.currentTime / video.duration,
@@ -1340,13 +1851,109 @@ video.addEventListener('ended', () => {
     const saved = progress[current.key];
     if (saved) { saved.progress = 1; saved.time = 0; saved.updated = Date.now(); saveProgress(); }
   }
-  if (settings.autoNext && current && current.episode) {
+  if (settings.autoNext && current && current.episode && !credits) {
     const next = nextEpisode(current.item, current.episode);
     if (next) { openPlayer(current.item, next); return; }
   }
 });
 
-playerEl.addEventListener('mousemove', () => playerEl.classList.add('show-ui'));
+/* ---------- next up ---------- */
+function showNextUp() {
+  const next = current && current.episode ? nextEpisode(current.item, current.episode) : null;
+  if (!next) return;
+
+  $('nextUpTitle').textContent = `S${next.season} E${next.ep}: ${next.title}`;
+  $('nextUp').classList.remove('hidden');
+  $('nextUpBtn').textContent = settings.autoNext ? 'Play next episode' : 'Play next episode';
+
+  if (!settings.autoNext) {
+    $('nextUpBar').classList.add('hidden');
+    return;
+  }
+
+  $('nextUpBar').classList.remove('hidden');
+  let remaining = 15;
+  $('nextUpFill').style.width = '0%';
+  clearInterval(nextUpTimer);
+  nextUpTimer = setInterval(() => {
+    remaining -= 1;
+    $('nextUpFill').style.width = `${Math.max(0, ((15 - remaining) / 15) * 100)}%`;
+    if (remaining <= 0 && !nextUpDismissed) {
+      clearInterval(nextUpTimer);
+      playNextEpisode();
+    }
+  }, 1000);
+}
+
+function hideNextUp() {
+  clearInterval(nextUpTimer);
+  $('nextUp').classList.add('hidden');
+}
+
+function updateMarkers() {
+  const duration = video.duration;
+  if (!duration || !Number.isFinite(duration)) return;
+  const hasIntro = Boolean(intro && intro.end > 0);
+  const hasCredits = Boolean(credits && credits.start > 0);
+
+  $('markerLine').classList.toggle('hidden', !(hasIntro || hasCredits));
+  $('markerTags').classList.toggle('hidden', !(hasIntro || hasCredits));
+  $('mkIntro').style.display = hasIntro ? 'block' : 'none';
+  $('mkCredits').style.display = hasCredits ? 'block' : 'none';
+
+  if (hasIntro) {
+    $('mkIntro').style.left = '0%';
+    $('mkIntro').style.width = `${Math.min(100, (intro.end / duration) * 100)}%`;
+    $('tagIntro').textContent = `Intro ends ${formatClock(intro.end)}`;
+  }
+  if (hasCredits) {
+    const startPct = Math.min(100, (credits.start / duration) * 100);
+    $('mkCredits').style.left = `${startPct}%`;
+    $('mkCredits').style.width = `${Math.max(0, 100 - startPct)}%`;
+    $('tagCredits').textContent = `Credits ${formatClock(credits.start)}`;
+  }
+}
+
+function formatClock(seconds) {
+  const total = Math.max(0, Math.floor(seconds));
+  const m = Math.floor(total / 60);
+  const sec = total % 60;
+  return `${m}:${String(sec).padStart(2, '0')}`;
+}
+
+function playNextEpisode() {
+  if (!current || !current.episode) return;
+  const next = nextEpisode(current.item, current.episode);
+  if (!next) return;
+  clearInterval(nextUpTimer);
+  const pip = Boolean(document.pictureInPictureElement);
+  openPlayer(current.item, next, pip, true);
+}
+
+$('nextUpBtn').addEventListener('click', playNextEpisode);
+$('nextUpCancel').addEventListener('click', () => {
+  nextUpDismissed = true;
+  clearInterval(nextUpTimer);
+  $('nextUp').classList.add('hidden');
+});
+
+/* ---------- idle controls ---------- */
+let idleTimer = null;
+function wakeControls() {
+  playerEl.classList.remove('idle');
+  playerEl.classList.add('show-ui');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    playerEl.classList.remove('show-ui');
+    playerEl.classList.add('idle');
+  }, 2600);
+}
+playerEl.addEventListener('pointermove', wakeControls);
+playerEl.addEventListener('touchstart', wakeControls, { passive: true });
+playerEl.addEventListener('pointerdown', wakeControls);
+document.addEventListener('keydown', (e) => {
+  if (!playerEl.classList.contains('hidden') && [' ', 'ArrowRight', 'ArrowLeft'].includes(e.key)) wakeControls();
+});
 video.addEventListener('error', () => toast('This video could not be loaded.'));
 
 document.addEventListener('keydown', (e) => {
@@ -1432,6 +2039,9 @@ function paintSettings() {
   document.querySelectorAll('#viewToggle [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === settings.view));
   $('autoNext').checked = settings.autoNext;
   $('reduceMotion').checked = settings.reduceMotion;
+  $('soundFx').checked = settings.sound;
+  $('hoverPrev').checked = settings.previews;
+  $('soundVol').value = settings.volume ?? 60;
 }
 
 $('settingsBtn').addEventListener('click', () => { paintSettings(); updateHistoryInfo(); openSheet($('settingsSheet')); });
@@ -1460,6 +2070,10 @@ $('subPicker').addEventListener('click', (e) => {
 });
 $('autoNext').addEventListener('change', (e) => { settings.autoNext = e.target.checked; saveSettings(); });
 $('reduceMotion').addEventListener('change', (e) => { settings.reduceMotion = e.target.checked; saveSettings(); });
+$('soundFx').addEventListener('change', (e) => { settings.sound = e.target.checked; saveSettings(); if (e.target.checked) playSound('click'); });
+$('soundVol').addEventListener('input', (e) => { settings.volume = Number(e.target.value); saveSettings(); });
+$('soundVol').addEventListener('change', () => playSound('click'));
+$('hoverPrev').addEventListener('change', (e) => { settings.previews = e.target.checked; saveSettings(); });
 $('resetSettings').addEventListener('click', () => {
   settings = { ...DEFAULT_SETTINGS };
   saveSettings(); paintSettings(); render();
@@ -1564,7 +2178,8 @@ $('lockForm').addEventListener('submit', async (e) => {
   if ((await sha256($('lockInput').value)) === ACCESS_HASH) {
     $('lockInput').value = '';
     $('lockScreen').classList.add('hidden');
-    document.body.classList.remove('locked');
+    document.body.classList.remove('locked', 'auth-locked');
+    render();
   } else {
     $('lockError').textContent = 'Wrong password.';
   }
@@ -1643,6 +2258,64 @@ function updateHistoryInfo() {
     ? `${total} saved position${total === 1 ? '' : 's'}, ${inProgress} in progress`
     : 'No watch history yet';
 }
+
+/* ---------- change episode in picture in picture ---------- */
+$('episodesBtn').addEventListener('click', async () => {
+  if (!current) return;
+  const fresh = items.find((x) => x.id === current.item.id) || current.item;
+  current.item = fresh;
+  if (!fresh.seasons || !fresh.seasons.length) {
+    toast(fresh.parts ? 'This title has parts, not episodes.' : 'This title has no other episodes.');
+    $('playerMenu').classList.add('hidden');
+    return;
+  }
+  $('playerMenu').classList.add('hidden');
+  $('switchTitle').textContent = fresh.title;
+  const seasonsList = current.item.seasons;
+
+  if (document.pictureInPictureEnabled && !document.pictureInPictureElement) {
+    try { await video.requestPictureInPicture(); } catch (e) {}
+  }
+
+  const seasons = $('switchSeasons');
+  seasons.innerHTML = current.item.seasons.map((season) =>
+    `<button type="button" data-switch-season="${season.season}" class="${current.episode && current.episode.season === season.season ? 'on' : ''}">Season ${season.season}</button>`
+  ).join('');
+
+  function paint(seasonNumber) {
+    const season = current.item.seasons.find((x) => x.season === seasonNumber) || current.item.seasons[0];
+    $('switchList').innerHTML = season.episodes.map((ep) => `
+      <button type="button" class="ep-row ${current.episode && current.episode.ep === ep.ep && current.episode.season === ep.season ? 'active' : ''}" data-switch-ep="${ep.ep}" data-season="${ep.season}">
+        <span class="ep-num">${ep.ep}</span>
+        <span class="ep-name">${escapeHtml(ep.title)}</span>
+        <span class="ep-dur">${escapeHtml(ep.duration || '')}</span>
+      </button>`).join('');
+  }
+  paint(current.episode ? current.episode.season : current.item.seasons[0].season);
+
+  seasons.onclick = (e) => {
+    const b = e.target.closest('[data-switch-season]');
+    if (!b) return;
+    seasons.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    paint(Number(b.dataset.switchSeason));
+  };
+
+  $('switchList').onclick = (e) => {
+    const row = e.target.closest('[data-switch-ep]');
+    if (!row || !current) return;
+    const season = current.item.seasons.find((x) => x.season === Number(row.dataset.season));
+    const ep = season && season.episodes.find((x) => x.ep === Number(row.dataset.switchEp));
+    if (!ep) return;
+    closeSheet($('switchSheet'));
+    openPlayer(current.item, ep, true);
+  };
+
+  openSheet($('switchSheet'));
+});
+
+$('switchClose').addEventListener('click', () => closeSheet($('switchSheet')));
+$('switchSheet').addEventListener('click', (e) => { if (e.target === $('switchSheet')) closeSheet($('switchSheet')); });
 
 /* ---------- pasted captions in player ---------- */
 $('ccClose').addEventListener('click', () => closeSheet($('ccSheet')));
@@ -1761,13 +2434,91 @@ $('detailSubs').addEventListener('click', async () => {
   }
 });
 
+/* ---------- hover previews ---------- */
+function stopPreviewSoon() {
+  clearTimeout(previewTimer);
+  if (previewVideo) { previewVideo.pause(); previewVideo.remove(); previewVideo = null; }
+}
+let previewTimer = null;
+let previewVideo = null;
+
+function previewSource(item) {
+  if (item.parts && item.parts.length) return item.parts[0].url;
+  if (item.type === 'series' && item.seasons && item.seasons.length) {
+    const first = item.seasons[0] && item.seasons[0].episodes[0];
+    return first ? first.url : null;
+  }
+  return item.url;
+}
+
+function stopPreview() {
+  clearTimeout(previewTimer);
+  if (previewVideo) {
+    previewVideo.pause();
+    previewVideo.remove();
+    previewVideo = null;
+  }
+}
+
+function startPreview(thumb, item) {
+  const src = safeUrl(previewSource(item), true);
+  if (!src) return;
+  const video = document.createElement('video');
+  video.muted = true;
+  video.defaultMuted = true;
+  video.setAttribute('muted', '');
+  video.playsInline = true;
+  video.preload = 'auto';
+  video.style.zIndex = '2';
+  video.addEventListener('error', () => { if (previewVideo === video) stopPreview(); }, { once: true });
+  thumb.appendChild(video);
+  video.src = src;
+  previewVideo = video;
+
+  video.addEventListener('loadedmetadata', () => {
+    if (!Number.isFinite(video.duration) || video.duration < 130) return;
+    const low = 60;
+    const high = Math.max(low + 5, video.duration - 120);
+    video.currentTime = low + Math.random() * (high - low);
+    video.play().then(() => video.classList.add('on')).catch(() => {});
+  }, { once: true });
+
+  setTimeout(() => { if (previewVideo === video) stopPreview(); }, 7200);
+}
+
+$('grid').addEventListener('pointerover', (e) => {
+  if (!settings.previews || settings.reduceMotion) return;
+  const thumb = e.target.closest('.thumb');
+  if (!thumb || thumb.contains(e.relatedTarget)) return;
+  const card = thumb.closest('.card');
+  const item = card && items.find((x) => x.id === card.dataset.id);
+  if (!item) return;
+  stopPreview();
+  previewTimer = setTimeout(() => startPreview(thumb, item), 3000);
+});
+
+$('grid').addEventListener('pointerout', (e) => {
+  const thumb = e.target.closest('.thumb');
+  if (!thumb || thumb.contains(e.relatedTarget)) return;
+  stopPreview();
+});
+
 /* ---------- search ---------- */
 $('search').addEventListener('input', (e) => { query = e.target.value; render(); });
+
+/* ---------- splash ---------- */
+const splash = $('splash');
+if (settings.reduceMotion) {
+  splash.remove();
+} else {
+  setTimeout(() => { playSound('brand'); }, 120);
+  setTimeout(() => splash && splash.remove(), 1900);
+}
 
 /* ---------- boot ---------- */
 applySettings();
 paintSettings();
-render();
+if (!document.body.classList.contains('auth-locked')) render();
 </script>
 </body>
 </html>
