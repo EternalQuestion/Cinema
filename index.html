@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="gold" data-density="comfortable" data-motion="on" data-view="grid">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinema</title>
+<style>
+:root {
+  --bg: #0a0b0d;
+  --bg-soft: #101216;
+  --surface: #15181d;
+  --surface-2: #1c2027;
+  --line: #272c34;
+  --text: #f3f4f6;
+  --muted: #9aa3af;
+  --accent: #c9a227;
+  --accent-soft: rgba(201, 162, 39, .14);
+  --accent-ink: #14110a;
+  --danger: #e05a5a;
+  --radius: 10px;
+  --shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  --sub-size: 22px;
+}
+html[data-accent="sapphire"] { --accent: #5b8def; --accent-soft: rgba(91,141,239,.15); --accent-ink: #08101f; }
+html[data-accent="rose"] { --accent: #d4708f; --accent-soft: rgba(212,112,143,.15); --accent-ink: #1d0a11; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 16px; line-height: 1.55; min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+body.locked { overflow: hidden; }
+.hidden { display: none !important; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; letter-spacing: .2px; }
+.icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+.icon-sm { width: 16px; height: 16px; }
+button { font-family: inherit; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--accent); color: var(--accent-ink); border: 0;
+  padding: 11px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: filter .15s ease, transform .15s ease;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.btn.ghost:hover { background: rgba(255,255,255,.03); }
+.btn.small { padding: 8px 13px; font-size: 13px; }
+
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface);
+  color: var(--text); cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+.site-header {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(10,11,13,.88); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  max-width: 1180px; margin: 0 auto; display: flex; align-items: center;
+  gap: 16px; padding: 14px 24px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-family: Georgia, serif; font-size: 20px; letter-spacing: 4px; text-transform: uppercase; }
+.brand .icon { color: var(--accent); width: 22px; height: 22px; }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.toolbar { max-width: 1180px; margin: 0 auto; padding: 34px 24px 18px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.toolbar h1 { font-size: 30px; line-height: 1.1; }
+.toolbar p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search-wrap { position: relative; width: min(280px, 100%); }
+.search-wrap .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search-wrap input {
+  width: 100%; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; color: var(--text); font-size: 14px;
+  padding: 11px 12px 11px 40px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--accent); }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.segmented button { background: transparent; border: 0; color: var(--muted); font-size: 13px; padding: 9px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.segmented button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+.library { max-width: 1180px; margin: 0 auto; padding: 8px 24px 90px; }
+
+.row-head { display: flex; align-items: baseline; justify-content: space-between; margin: 6px 0 14px; }
+.row-head h2 { font-size: 21px; }
+.row-head span { color: var(--muted); font-size: 13px; }
+.continue-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 26px; scrollbar-width: thin; }
+.continue-card {
+  flex: 0 0 auto; width: 260px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); overflow: hidden; cursor: pointer; position: relative;
+}
+.continue-card:hover { border-color: #3a414c; }
+.continue-thumb { aspect-ratio: 16 / 9; background: var(--surface-2) center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: #48505c; }
+.continue-body { padding: 12px 14px; }
+.continue-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.continue-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.progress-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.16); }
+.progress-bar span { display: block; height: 100%; background: var(--accent); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile, 210px), 1fr)); gap: 22px; }
+html[data-density="compact"] { --tile: 168px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; cursor: pointer; position: relative;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.card:hover { transform: translateY(-4px); border-color: #3a414c; box-shadow: var(--shadow); }
+.thumb { aspect-ratio: 16 / 10; background: var(--surface-2) center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: #48505c; }
+.thumb .icon { width: 30px; height: 30px; }
+.card-body { padding: 14px 16px 16px; }
+.card-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+.card-sub { font-size: 13px; color: var(--muted); }
+.badge { position: absolute; top: 10px; left: 10px; background: rgba(10,11,13,.82); border: 1px solid rgba(255,255,255,.14); color: #e8e2cf; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; }
+.remove-btn {
+  position: absolute; top: 10px; right: 10px; width: 30px; height: 30px;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.14);
+  background: rgba(10,11,13,.82); color: #eee; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .15s ease;
+}
+.card:hover .remove-btn { opacity: 1; }
+
+/* list view */
+html[data-view="list"] .grid { grid-template-columns: 1fr; gap: 10px; }
+html[data-view="list"] .card { display: flex; align-items: stretch; }
+html[data-view="list"] .thumb { width: 168px; aspect-ratio: 16 / 9; flex: 0 0 auto; }
+html[data-view="list"] .card-body { display: flex; flex-direction: column; justify-content: center; }
+html[data-view="list"] .card-title { font-size: 16px; }
+html[data-view="list"] .badge { left: 178px; }
+html[data-view="list"] .card:hover { transform: none; }
+
+.empty { text-align: center; padding: 80px 20px; border: 1px dashed var(--line); border-radius: var(--radius); }
+.empty .icon { width: 34px; height: 34px; color: var(--muted); margin-bottom: 14px; }
+.empty h2 { font-size: 22px; margin-bottom: 8px; }
+.empty p { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+
+.sheet { position: fixed; inset: 0; z-index: 100; background: rgba(4,5,7,.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.panel { position: relative; width: min(540px, 100%); max-height: 90vh; overflow-y: auto; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 14px; padding: 30px; box-shadow: var(--shadow); }
+.panel.wide { width: min(720px, 100%); }
+.panel-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+.panel-head h2 { font-size: 22px; flex: 1; }
+.panel-sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; color: #c6ccd5; margin-bottom: 6px; }
+.field input, .field textarea {
+  width: 100%; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; color: var(--text); font-size: 14px; padding: 11px 12px; outline: none;
+}
+.field input:focus { border-color: var(--accent); }
+.field-note { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-status { min-height: 20px; font-size: 13px; color: #e8c46a; margin: 8px 0; }
+.panel-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.close-x { background: transparent; border: 1px solid var(--line); color: var(--muted); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
+.setting { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.setting:last-of-type { border-bottom: 0; }
+.setting-text { flex: 1; }
+.setting-text strong { display: block; font-size: 14px; font-weight: 600; }
+.setting-text span { font-size: 13px; color: var(--muted); }
+.switch { position: relative; width: 46px; height: 26px; flex: 0 0 auto; }
+.switch input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.switch span { position: absolute; inset: 0; border-radius: 20px; background: #2a303a; transition: background .18s ease; }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #d9dde3; transition: transform .18s ease; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(20px); background: var(--accent-ink); }
+.settings-group-title { font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin: 22px 0 4px; }
+
+/* details */
+.detail-hero { height: 210px; margin: -30px -30px 20px; background: var(--surface-2) center/cover no-repeat; position: relative; }
+.detail-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg-soft) 2%, rgba(16,18,22,.2) 70%); }
+.detail-hero .close-x { position: absolute; top: 14px; right: 14px; z-index: 2; background: rgba(10,11,13,.8); }
+.detail-title { font-size: 28px; line-height: 1.15; margin-bottom: 8px; }
+.meta-line { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+.meta-line .pill { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; }
+.synopsis { color: #d3d7dd; font-size: 15px; line-height: 1.65; margin-bottom: 20px; }
+.detail-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+
+.ep-block { border-top: 1px solid var(--line); padding-top: 16px; }
+.ep-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ep-head h3 { font-size: 16px; }
+.ep-row {
+  display: flex; width: 100%; text-align: left; align-items: center; gap: 14px;
+  background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  padding: 13px 8px; color: var(--text); font-size: 14px; cursor: pointer; border-radius: 4px;
+}
+.ep-row:hover { background: var(--surface); }
+.ep-row.active { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); }
+.ep-num { color: var(--muted); width: 22px; flex: 0 0 auto; }
+.ep-name { flex: 1; }
+.ep-flag { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 1px 6px; }
+.ep-dur { color: var(--muted); font-size: 12px; }
+
+/* lock */
+.lock-screen { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle at 50% 20%, #1a1c20 0%, #08090b 65%); }
+.lock-card { width: min(400px, 100%); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 38px 32px; text-align: center; box-shadow: var(--shadow); }
+.lock-mark { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.lock-card h2 { font-size: 24px; margin-bottom: 8px; }
+.lock-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+.lock-card input { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font-size: 15px; padding: 12px 14px; text-align: center; letter-spacing: 1px; outline: none; margin-bottom: 10px; }
+.lock-card input:focus { border-color: var(--accent); }
+.lock-card .btn { width: 100%; }
+.lock-error { color: #f08c8c; font-size: 13px; min-height: 18px; margin-bottom: 6px; }
+
+/* player */
+.player { position: fixed; inset: 0; z-index: 90; background: #000; display: flex; align-items: center; justify-content: center; }
+.player video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.player video::cue { font-size: var(--sub-size); background: rgba(0,0,0,.72); color: #fff; }
+.player-top { position: absolute; inset: 0 0 auto 0; display: flex; align-items: center; gap: 12px; padding: 16px 22px 52px; background: linear-gradient(180deg, rgba(0,0,0,.85), transparent); opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.player:hover .player-top, .player.show-ui .player-top { opacity: 1; pointer-events: auto; }
+.player-title { flex: 1; font-size: 15px; font-weight: 600; color: #f0f2f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-icon { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.45); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.p-icon:hover { background: rgba(255,255,255,.16); }
+.p-icon.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.player-menu { position: absolute; top: 70px; right: 22px; background: rgba(12,13,16,.96); border: 1px solid #303743; border-radius: 10px; padding: 6px; min-width: 190px; z-index: 3; }
+.player-menu button { display: block; width: 100%; text-align: left; background: transparent; border: 0; color: #eef0f3; font-size: 13px; padding: 10px 12px; border-radius: 6px; cursor: pointer; }
+.player-menu button:hover { background: rgba(255,255,255,.08); }
+.skip-intro { position: absolute; right: 30px; bottom: 104px; background: #f3f4f6; color: #111; border: 0; border-radius: 6px; padding: 12px 22px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.skip-intro:hover { background: #fff; }
+.toast { position: absolute; bottom: 112px; left: 50%; transform: translateX(-50%); background: rgba(12,13,16,.92); border: 1px solid #303743; color: #f0f2f5; padding: 10px 18px; border-radius: 8px; font-size: 13px; }
+
+@media (max-width: 720px) {
+  .header-inner { padding: 12px 16px; gap: 8px; }
+  .brand { font-size: 17px; letter-spacing: 3px; }
+  .toolbar { padding: 24px 16px 14px; }
+  .toolbar h1 { font-size: 24px; }
+  .toolbar-right { width: 100%; }
+  .search-wrap { width: 100%; }
+  .library { padding: 4px 16px 70px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  html[data-view="list"] .thumb { width: 120px; }
+  html[data-view="list"] .badge { display: none; }
+  .panel { padding: 24px 20px; }
+  .detail-hero { margin: -24px -20px 18px; }
+  .row-2 { grid-template-columns: 1fr; }
+}
+html[data-motion="off"] * { transition: none !important; animation: none !important; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 7.6l2 1.2M17.4 15.2l2 1.2M4.6 16.4l2-1.2M17.4 8.8l2-1.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-cast" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 18a4 4 0 0 0-4-4M8 21a7 7 0 0 0-7-7"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M11 10.5a2.5 2.5 0 1 0 0 3M18 10.5a2.5 2.5 0 1 0 0 3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+</svg>
+
+<div class="lock-screen" id="lockScreen">
+  <form class="lock-card" id="lockForm">
+    <div class="lock-mark"><svg class="icon" style="width:24px;height:24px"><use href="#i-lock"/></svg></div>
+    <h2>Private Access</h2>
+    <p>Enter the access password to open the library.</p>
+    <input id="lockInput" type="password" placeholder="Access password" autocomplete="current-password" aria-label="Access password">
+    <p class="lock-error" id="lockError" role="alert"></p>
+    <button type="submit" class="btn">Unlock library</button>
+  </form>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand"><svg class="icon"><use href="#i-film"/></svg>Cinema</div>
+    <div class="header-actions">
+      <button class="btn ghost hidden" id="fileBtn"><svg class="icon icon-sm"><use href="#i-upload"/></svg>Open file</button>
+      <button class="btn hidden" id="addBtn"><svg class="icon icon-sm"><use href="#i-plus"/></svg>Add title</button>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-sliders"/></svg></button>
+      <button class="icon-btn" id="gearBtn" title="Admin access" aria-label="Admin access"><svg class="icon"><use href="#i-gear"/></svg></button>
+      <input type="file" id="fileInput" accept="video/*" hidden>
+    </div>
+  </div>
+</header>
+
+<section class="toolbar">
+  <div>
+    <h1>Your library</h1>
+    <p id="count">No titles yet</p>
+  </div>
+  <div class="toolbar-right">
+    <div class="search-wrap">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input id="search" type="search" placeholder="Search by title" autocomplete="off" aria-label="Search library">
+    </div>
+    <div class="segmented" id="viewToggle" aria-label="View mode">
+      <button type="button" data-view="grid"><svg class="icon icon-sm"><use href="#i-grid"/></svg>Grid</button>
+      <button type="button" data-view="list"><svg class="icon icon-sm"><use href="#i-list"/></svg>List</button>
+    </div>
+  </div>
+</section>
+
+<main class="library">
+  <section id="continueSection" class="hidden">
+    <div class="row-head"><h2>Continue watching</h2><span id="continueCount"></span></div>
+    <div class="continue-row" id="continueRow"></div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="empty hidden" id="empty">
+    <svg class="icon"><use href="#i-film"/></svg>
+    <h2>Nothing here yet</h2>
+    <p>Unlock admin mode with the gear button, then paste an Archive link or open a file from your device.</p>
+  </div>
+</main>
+
+<!-- details -->
+<div class="sheet hidden" id="detailSheet">
+  <div class="panel wide">
+    <div class="detail-hero" id="detailHero">
+      <button type="button" class="close-x" id="detailClose" aria-label="Close"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <h2 class="detail-title" id="detailTitle"></h2>
+    <div class="meta-line" id="detailMeta"></div>
+    <p class="synopsis" id="detailSynopsis"></p>
+    <div class="detail-actions">
+      <button class="btn" id="detailPlay"><svg class="icon icon-sm"><use href="#i-play"/></svg><span id="detailPlayLabel">Play</span></button>
+      <button class="btn ghost hidden" id="detailSubs"><svg class="icon icon-sm"><use href="#i-cc"/></svg>Find subtitles</button>
+      <button class="btn ghost hidden" id="detailOpen"><svg class="icon icon-sm"><use href="#i-external"/></svg>Source page</button>
+    </div>
+    <div id="detailEpisodes"></div>
+  </div>
+</div>
+
+<!-- add -->
+<div class="sheet hidden" id="addSheet">
+  <form class="panel" id="addForm">
+    <div class="panel-head">
+      <h2>Add a title</h2>
+      <button type="button" class="close-x" id="addClose" aria-label="Close"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="panel-sub">An Archive link detects seasons and episodes on its own. Any direct video file also works.</p>
+
+    <div class="field">
+      <label for="linkInput">Archive or video link</label>
+      <input id="linkInput" type="url" placeholder="https://archive.org/details/..." required>
+    </div>
+    <div class="field">
+      <label for="titleInput">Title override</label>
+      <input id="titleInput" type="text" placeholder="Optional, uses the page title by default">
+    </div>
+    <div class="field">
+      <label for="subInput">Subtitles</label>
+      <input id="subInput" type="url" placeholder="WebVTT link, optional">
+      <p class="field-note" id="subNote">Or choose a .vtt file from this device. Device files last for the session only.</p>
+      <button type="button" class="btn ghost small" id="subPick" style="margin-top:8px"><svg class="icon icon-sm"><use href="#i-upload"/></svg>Choose subtitle file</button>
+      <button type="button" class="btn ghost small" id="subPasteToggle" style="margin-top:8px">Paste subtitle text</button>
+      <input type="file" id="subFile" accept=".vtt,text/vtt" hidden>
+      <textarea id="subText" rows="5" class="hidden" placeholder="Paste SubRip or WebVTT here" style="margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label for="introStartInput">Intro starts</label>
+        <input id="introStartInput" type="text" placeholder="mm:ss or seconds">
+      </div>
+      <div class="field">
+        <label for="introEndInput">Intro ends</label>
+        <input id="introEndInput" type="text" placeholder="mm:ss or seconds">
+      </div>
+    </div>
+    <p class="form-status" id="addStatus" role="status"></p>
+    <div class="panel-actions">
+      <button type="submit" class="btn">Add to library</button>
+      <button type="button" class="btn ghost" id="addCancel">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<!-- settings -->
+<div class="sheet hidden" id="settingsSheet">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Settings</h2>
+      <button type="button" class="close-x" id="settingsClose" aria-label="Close"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="panel-sub">Preferences are stored on this device.</p>
+
+    <div class="setting">
+      <div class="setting-text"><strong>Accent colour</strong><span>Buttons, highlights and focus rings</span></div>
+      <div class="segmented" id="accentPicker">
+        <button type="button" data-accent="gold">Gold</button>
+        <button type="button" data-accent="sapphire">Blue</button>
+        <button type="button" data-accent="rose">Rose</button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Card density</strong><span>Comfortable or compact grid</span></div>
+      <div class="segmented" id="densityPicker">
+        <button type="button" data-density="comfortable">Comfortable</button>
+        <button type="button" data-density="compact">Compact</button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Default view</strong><span>Grid posters or a list</span></div>
+      <div class="segmented" id="viewPicker">
+        <button type="button" data-view="grid">Grid</button>
+        <button type="button" data-view="list">List</button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Subtitle size</strong><span>Applies to captions in the player</span></div>
+      <div class="segmented" id="subPicker">
+        <button type="button" data-sub="16">Small</button>
+        <button type="button" data-sub="22">Medium</button>
+        <button type="button" data-sub="30">Large</button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Autoplay next episode</strong><span>Continue a series without pressing play</span></div>
+      <label class="switch"><input type="checkbox" id="autoNext"><span></span></label>
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Reduce motion</strong><span>Turns off hover and transition effects</span></div>
+      <label class="switch"><input type="checkbox" id="reduceMotion"><span></span></label>
+    </div>
+
+    <p class="settings-group-title">Your library</p>
+    <div class="setting">
+      <div class="setting-text"><strong>Export library</strong><span>Downloads a JSON backup of titles, links, intros and progress</span></div>
+      <button class="btn ghost small" id="exportBtn"><svg class="icon icon-sm"><use href="#i-download"/></svg>Export</button>
+    </div>
+    <div class="setting">
+      <div class="setting-text"><strong>Import library</strong><span>Merges a backup file into this browser</span></div>
+      <button class="btn ghost small" id="importBtn"><svg class="icon icon-sm"><use href="#i-upload"/></svg>Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+
+    <p class="settings-group-title">Admin</p>
+    <div class="setting">
+      <div class="setting-text"><strong>Admin mode</strong><span id="adminState">Locked. Use the gear button to unlock.</span></div>
+      <button class="btn ghost small hidden" id="lockAdminBtn">Lock admin</button>
+    </div>
+
+    <p class="settings-group-title">Subtitles</p>
+    <div class="setting">
+      <div class="setting-text"><strong>Find subtitles for saved titles</strong><span id="subScanInfo">Checks Archive items again for .srt or .vtt files</span></div>
+      <button class="btn ghost small" id="scanSubsBtn">Scan library</button>
+    </div>
+
+    <p class="settings-group-title">Watch history</p>
+    <div class="setting">
+      <div class="setting-text"><strong>Clear watch history</strong><span id="historyInfo">Removes Continue Watching and all resume points</span></div>
+      <button class="btn ghost small" id="clearHistoryBtn">Clear</button>
+    </div>
+
+    <div class="panel-actions">
+      <button type="button" class="btn ghost" id="resetSettings">Reset preferences</button>
+    </div>
+  </div>
+</div>
+
+<!-- admin -->
+<div class="sheet hidden" id="adminSheet">
+  <form class="panel" id="adminForm">
+    <div class="panel-head">
+      <h2>Admin access</h2>
+      <button type="button" class="close-x" id="adminClose" aria-label="Close"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="panel-sub">This password unlocks adding and removing titles. You can lock it again from Settings.</p>
+    <div class="field">
+      <label for="adminInput">Admin password</label>
+      <input id="adminInput" type="password" placeholder="Admin password" autocomplete="current-password">
+    </div>
+    <p class="form-status" id="adminError" role="alert"></p>
+    <div class="panel-actions">
+      <button type="submit" class="btn">Unlock admin</button>
+    </div>
+  </form>
+</div>
+
+<!-- confirm -->
+<div class="sheet hidden" id="confirmSheet">
+  <div class="panel" style="width:min(420px,100%)">
+    <div class="panel-head"><h2 id="confirmTitle">Are you sure?</h2></div>
+    <p class="panel-sub" id="confirmBody"></p>
+    <div class="panel-actions">
+      <button type="button" class="btn" id="confirmYes">Delete</button>
+      <button type="button" class="btn ghost" id="confirmNo">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- paste captions -->
+<div class="sheet hidden" id="ccSheet">
+  <form class="panel" id="ccForm">
+    <div class="panel-head">
+      <h2>Add subtitles</h2>
+      <button type="button" class="close-x" id="ccClose" aria-label="Close"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="panel-sub">Paste SubRip or WebVTT text. It is converted automatically and saved for this title.</p>
+    <div class="field">
+      <label for="ccInput">Subtitle text</label>
+      <textarea id="ccInput" rows="9" placeholder="1&#10;00:00:04,000 --> 00:00:07,000&#10;Hello there" style="font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea>
+    </div>
+    <p class="form-status" id="ccStatus" role="status"></p>
+    <div class="panel-actions">
+      <button type="submit" class="btn">Use these subtitles</button>
+      <button type="button" class="btn ghost" id="ccCancel">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<!-- player -->
+<div class="player hidden" id="player">
+  <video id="video" playsinline controls preload="metadata" x-webkit-airplay="allow"></video>
+  <div class="player-top">
+    <button class="p-icon" id="backBtn" aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+    <div class="player-title" id="playerTitle"></div>
+    <button class="p-icon" id="ccBtn" aria-label="Subtitles"><svg class="icon"><use href="#i-cc"/></svg></button>
+    <button class="p-icon" id="castBtn" aria-label="Cast to TV"><svg class="icon"><use href="#i-cast"/></svg></button>
+    <button class="p-icon" id="moreBtn" aria-label="More options"><svg class="icon"><use href="#i-more"/></svg></button>
+  </div>
+  <div class="player-menu hidden" id="playerMenu">
+    <button type="button" id="addSubsBtn">Add subtitles</button>
+    <button type="button" id="introStartBtn">Set intro start here</button>
+    <button type="button" id="introEndBtn">Set intro end here</button>
+    <button type="button" id="introClearBtn">Clear intro markers</button>
+  </div>
+  <button class="skip-intro hidden" id="skipIntro">Skip Intro</button>
+  <div class="toast hidden" id="toast"></div>
+</div>
+
+<script>
+/* ------------------------------------------------------------
+   Cinema
+   1. constants and storage
+   2. auth
+   3. helpers
+   4. archive resolving
+   5. library rendering
+   6. details sheet
+   7. add and local files
+   8. player, progress, intro
+   9. cast
+   10. settings, export, import
+   11. boot
+   ------------------------------------------------------------ */
+
+const ACCESS_HASH = '5fdf299c82551b0b7ed970f4c382c4cac9d11728520ecd6dc85a1669e57f1d47';
+const ADMIN_HASH = '30a28ca2e71548bee6899a512b97137cf3e329468c73bb00d36a3001a553a984';
+const ITEMS_KEY = 'cinema.items.v2';
+const SETTINGS_KEY = 'cinema.settings.v2';
+const PROGRESS_KEY = 'cinema.progress.v1';
+
+const $ = (id) => document.getElementById(id);
+const DEFAULT_SETTINGS = { accent: 'gold', density: 'comfortable', view: 'grid', subSize: 22, autoNext: false, reduceMotion: false };
+
+/* ---------- storage ---------- */
+function readJSON(key, fallback) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key));
+    return raw === null ? fallback : raw;
+  } catch (e) { return fallback; }
+}
+function writeJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch (e) { console.warn('Storage failed', e); return false; }
+}
+
+let items = readJSON(ITEMS_KEY, []);
+let settings = Object.assign({}, DEFAULT_SETTINGS, readJSON(SETTINGS_KEY, {}));
+let progress = readJSON(PROGRESS_KEY, {});
+
+function saveItems() { writeJSON(ITEMS_KEY, items); }
+function saveProgress() { writeJSON(PROGRESS_KEY, progress); }
+function saveSettings() {
+  writeJSON(SETTINGS_KEY, settings);
+  applySettings();
+}
+
+function applySettings() {
+  const root = document.documentElement;
+  root.dataset.accent = settings.accent;
+  root.dataset.density = settings.density;
+  root.dataset.view = settings.view;
+  root.dataset.motion = settings.reduceMotion ? 'off' : 'on';
+  root.style.setProperty('--sub-size', settings.subSize + 'px');
+}
+
+/* ---------- auth ---------- */
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+const isAdmin = () => sessionStorage.getItem('cinema.admin') === '1';
+
+/* ---------- helpers ---------- */
+function escapeHtml(v) {
+  return String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function safeUrl(value, allowBlob) {
+  if (!value) return null;
+  try {
+    const url = new URL(value, location.href);
+    const ok = ['http:', 'https:'].includes(url.protocol) || (allowBlob && url.protocol === 'blob:');
+    return ok ? url.href : null;
+  } catch (e) { return null; }
+}
+function icon(id, cls) { return `<svg class="icon ${cls || ''}"><use href="#${id}"/></svg>`; }
+function parseTime(value) {
+  if (!value) return null;
+  const text = String(value).trim();
+  if (/^\d+(\.\d+)?$/.test(text)) return Number(text);
+  const parts = text.split(':').map(Number);
+  if (parts.some(Number.isNaN)) return null;
+  return parts.reduce((total, part) => total * 60 + part, 0);
+}
+function humanTime(seconds) {
+  if (!seconds || Number.isNaN(seconds)) return '';
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+function subtitleFor(item) {
+  if (item.type === 'series' && item.seasons) {
+    const eps = item.seasons.reduce((n, s) => n + s.episodes.length, 0);
+    return `${item.seasons.length} season${item.seasons.length > 1 ? 's' : ''} - ${eps} episodes`;
+  }
+  if (item.source === 'file') return 'Local file';
+  if (item.runtime) return item.runtime;
+  if (item.source === 'direct') return 'Direct link';
+  return 'Film';
+}
+function progressKey(item, episode) {
+  return episode ? `${item.id}:s${episode.season}e${episode.ep}` : item.id;
+}
+function continueEntries() {
+  return Object.entries(progress)
+    .map(([key, value]) => ({ key, ...value }))
+    .filter((e) => e.progress > 0.02 && e.progress < 0.95)
+    .sort((a, b) => b.updated - a.updated)
+    .slice(0, 12);
+}
+
+/* ---------- archive ---------- */
+const VIDEO_EXT = /\.(mp4|m4v|ogv|ogg|webm)$/i;
+const EP_PATTERNS = [/s(\d{1,2})[ ._-]?e(\d{1,3})/i, /(\d{1,2})x(\d{1,3})/i, /(?:episode|ep)[ ._-]?(\d{1,3})/i];
+
+function archiveId(raw) {
+  try {
+    const url = new URL(raw);
+    if (!/(^|\.)archive\.org$/.test(url.hostname)) return null;
+    const parts = url.pathname.split('/').filter(Boolean);
+    const i = (parts[0] === 'details' || parts[0] === 'download') ? 1 : 0;
+    return parts[i] || null;
+  } catch (e) { return null; }
+}
+function fileUrl(id, name) { return `https://archive.org/download/${id}/${encodeURIComponent(name)}`; }
+function prettify(name) { return name.replace(VIDEO_EXT, '').replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function detectEpisode(name) {
+  for (const pattern of EP_PATTERNS) {
+    const m = name.match(pattern);
+    if (m) return m.length === 3 ? { season: +m[1], ep: +m[2] } : { season: 1, ep: +m[1] };
+  }
+  return null;
+}
+function stripHtml(text) {
+  return String(text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function toSeries(videos) {
+  const found = videos.map((f) => ({ f, info: detectEpisode(f.name) })).filter((x) => x.info);
+  if (found.length < 2) return null;
+  const unique = new Map();
+  found.forEach(({ f, info }) => {
+    const key = `${info.season}-${info.ep}`;
+    if (!unique.has(key)) unique.set(key, { ...info, title: prettify(f.name), file: f.name, length: f.length });
+  });
+  const seasons = new Map();
+  [...unique.values()].sort((a, b) => a.season - b.season || a.ep - b.ep).forEach((e) => {
+    if (!seasons.has(e.season)) seasons.set(e.season, []);
+    seasons.get(e.season).push({
+      season: e.season, ep: e.ep, title: e.title, url: null,
+      fileName: e.file, duration: humanTime(Number(e.length))
+    });
+  });
+  return [...seasons.entries()].sort((a, b) => a[0] - b[0]).map(([season, episodes]) => ({ season, episodes }));
+}
+
+async function resolveArchive(raw) {
+  const id = archiveId(raw);
+  if (!id) throw new Error('That is not an Archive link.');
+  const res = await fetch(`https://archive.org/metadata/${id}`);
+  if (!res.ok) throw new Error('Archive returned no metadata for this item.');
+  const data = await res.json();
+  const meta = data.metadata || {};
+  const title = Array.isArray(meta.title) ? meta.title[0] : meta.title;
+  const description = stripHtml(Array.isArray(meta.description) ? meta.description[0] : meta.description);
+  const videos = (data.files || []).filter((f) => VIDEO_EXT.test(f.name) && !/_thumb/i.test(f.name));
+  const subs = (data.files || []).filter((f) => /\.(srt|vtt)$/i.test(f.name));
+  if (!videos.length) throw new Error('No playable video files in this item.');
+
+  const seasons = toSeries(videos);
+  if (seasons) {
+    seasons.forEach((s) => s.episodes.forEach((ep) => {
+      const sub = pickSubtitle(subs, ep.fileName);
+      if (sub) {
+        ep.subtitleUrl = fileUrl(id, sub.name);
+        ep.subtitleFormat = /\.srt$/i.test(sub.name) ? 'srt' : 'vtt';
+      }
+      ep.url = fileUrl(id, ep.fileName);
+      delete ep.fileName;
+    }));
+    return {
+      id: `ia-${id}`, title: title || id, source: 'archive', identifier: id,
+      poster: `https://archive.org/services/img/${id}`, type: 'series',
+      description, seasons, added: Date.now()
+    };
+  }
+
+  const main = videos.sort((a, b) => Number(b.size || 0) - Number(a.size || 0))[0];
+  const item = {
+    id: `ia-${id}`, title: title || id, source: 'archive', identifier: id,
+    poster: `https://archive.org/services/img/${id}`, type: 'movie',
+    url: fileUrl(id, main.name), description,
+    runtime: humanTime(Number(main.length)), added: Date.now()
+  };
+  const sub = pickSubtitle(subs, main.name);
+  if (sub) {
+    item.subtitleUrl = fileUrl(id, sub.name);
+    item.subtitleFormat = /\.srt$/i.test(sub.name) ? 'srt' : 'vtt';
+  }
+  return item;
+}
+
+/* ---------- subtitles ---------- */
+function srtToVtt(text) {
+  const body = String(text)
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2')
+    .trim();
+  return 'WEBVTT\n\n' + body + '\n';
+}
+
+function isEnglish(name) {
+  return /(^|[._ -])(en|eng|english)([._ -]|$)/i.test(name);
+}
+function pickSubtitle(subs, videoName) {
+  if (!subs.length) return null;
+  const base = prettify(videoName).toLowerCase();
+  const exact = subs.find((s) => prettify(s.name).toLowerCase() === base);
+  if (exact) return exact;
+  const english = subs.find((s) => isEnglish(s.name));
+  return english || subs[0] || null;
+}
+
+async function subtitleTrackUrl(item) {
+  if (!item || !item.subtitleUrl) return null;
+  const url = safeUrl(item.subtitleUrl, true);
+  if (!url) return null;
+
+  const isSrt = item.subtitleFormat === 'srt' || /\.srt($|\?)/i.test(url);
+  if (!isSrt) return url;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('subtitle fetch failed');
+    const text = await res.text();
+    return URL.createObjectURL(new Blob([srtToVtt(text)], { type: 'text/vtt' }));
+  } catch (e) {
+    return null;
+  }
+}
+
+/* ---------- rendering ---------- */
+let query = '';
+
+function renderContinue() {
+  const entries = continueEntries()
+    .map((entry) => ({ entry, item: items.find((x) => x.id === entry.itemId) }))
+    .filter((x) => x.item);
+
+  $('continueSection').classList.toggle('hidden', entries.length === 0);
+  $('continueCount').textContent = entries.length ? `${entries.length} in progress` : '';
+
+  $('continueRow').innerHTML = entries.map(({ entry, item }) => {
+    const poster = safeUrl(item.poster, true);
+    const label = entry.season ? `S${entry.season} E${entry.ep}` : 'Film';
+    const pct = Math.max(4, Math.min(100, Math.round((entry.progress || 0) * 100)));
+    return `<article class="continue-card" data-resume="${entry.key}" tabindex="0">
+      <div class="continue-thumb" ${poster ? `style="background-image:url('${poster}')"` : ''}>${poster ? '' : icon('i-play')}</div>
+      <div class="continue-body">
+        <div class="continue-title">${escapeHtml(item.title)}</div>
+        <div class="continue-sub">${label} &middot; ${humanTime(entry.time)} watched</div>
+      </div>
+      <div class="progress-bar"><span style="width:${pct}%"></span></div>
+    </article>`;
+  }).join('');
+}
+
+function render() {
+  const filtered = items.filter((item) => item.title.toLowerCase().includes(query.toLowerCase()));
+  const episodes = items.reduce((sum, item) => sum + (item.seasons ? item.seasons.reduce((n, s) => n + s.episodes.length, 0) : 0), 0);
+  $('count').textContent = items.length
+    ? `${items.length} title${items.length === 1 ? '' : 's'}${episodes ? `, ${episodes} episodes` : ''}`
+    : 'No titles yet';
+  $('empty').classList.toggle('hidden', items.length > 0 || query !== '');
+
+  $('grid').innerHTML = filtered.map((item) => {
+    const poster = safeUrl(item.poster, true);
+    const badge = item.type === 'series' ? '<span class="badge">Series</span>' : '';
+    const remove = isAdmin()
+      ? `<button class="remove-btn" data-remove="${item.id}" aria-label="Remove ${escapeHtml(item.title)}">${icon('i-trash', 'icon-sm')}</button>`
+      : '';
+    return `<article class="card" data-id="${item.id}" tabindex="0" role="button" aria-label="${escapeHtml(item.title)}">
+      ${poster ? `<div class="thumb" style="background-image:url('${poster}')"></div>` : `<div class="thumb">${icon('i-play')}</div>`}
+      ${badge}
+      <div class="card-body">
+        <div class="card-title">${escapeHtml(item.title)}</div>
+        <div class="card-sub">${escapeHtml(subtitleFor(item))}</div>
+      </div>
+      ${remove}
+    </article>`;
+  }).join('');
+
+  renderContinue();
+
+  $('addBtn').classList.toggle('hidden', !isAdmin());
+  $('fileBtn').classList.toggle('hidden', !isAdmin());
+  $('gearBtn').classList.toggle('on', isAdmin());
+  $('lockAdminBtn').classList.toggle('hidden', !isAdmin());
+  $('adminState').textContent = isAdmin()
+    ? 'Unlocked. Adding and removing titles is enabled.'
+    : 'Locked. Use the gear button to unlock.';
+}
+
+/* ---------- details ---------- */
+let detailItem = null;
+let detailEpisode = null;
+
+function openDetails(item) {
+  detailItem = item;
+  detailEpisode = item.type === 'series' && item.seasons && item.seasons.length
+    ? item.seasons[0].episodes[0] : null;
+
+  const poster = safeUrl(item.poster, true);
+  $('detailHero').style.backgroundImage = poster ? `url('${poster}')` : 'none';
+  $('detailTitle').textContent = item.title;
+
+  const meta = [];
+  if (item.year) meta.push(`<span class="pill">${escapeHtml(item.year)}</span>`);
+  if (item.type === 'series' && item.seasons) {
+    const eps = item.seasons.reduce((n, s) => n + s.episodes.length, 0);
+    meta.push(`<span class="pill">${item.seasons.length} season${item.seasons.length > 1 ? 's' : ''}</span>`);
+    meta.push(`<span class="pill">${eps} episodes</span>`);
+  } else if (item.runtime) {
+    meta.push(`<span class="pill">${escapeHtml(item.runtime)}</span>`);
+  }
+  meta.push(`<span class="pill">${item.source === 'archive' ? 'Internet Archive' : item.source === 'file' ? 'Local file' : 'Direct link'}</span>`);
+  $('detailMeta').innerHTML = meta.join('');
+
+  $('detailSynopsis').textContent = item.description
+    || 'No synopsis was saved with this title. Add one by editing the JSON backup, or use a title with Archive metadata.';
+
+  const source = item.identifier ? `https://archive.org/details/${item.identifier}` : null;
+  $('detailOpen').classList.toggle('hidden', !source);
+  $('detailOpen').onclick = () => source && window.open(source, '_blank', 'noopener');
+
+  const hasCaptions = Boolean(item.subtitleUrl) || Boolean(item.seasons && item.seasons.some((season) => season.episodes.some((ep) => ep.subtitleUrl)));
+  $('detailSubs').classList.toggle('hidden', !item.identifier || hasCaptions);
+
+  renderDetailEpisodes();
+  updateDetailPlayLabel();
+  openSheet($('detailSheet'));
+}
+
+function renderDetailEpisodes() {
+  const box = $('detailEpisodes');
+  if (!detailItem || detailItem.type !== 'series' || !detailItem.seasons) {
+    box.innerHTML = '';
+    return;
+  }
+
+  box.innerHTML = detailItem.seasons.map((season, index) => `
+    <div class="ep-block" ${index === 0 ? '' : 'style="margin-top:18px"'}>
+      <div class="ep-head"><h3>Season ${season.season}</h3><span class="card-sub">${season.episodes.length} episodes</span></div>
+      ${season.episodes.map((ep) => {
+        const key = progressKey(detailItem, ep);
+        const saved = progress[key];
+        const active = detailEpisode && detailEpisode.season === ep.season && detailEpisode.ep === ep.ep;
+        return `<button type="button" class="ep-row ${active ? 'active' : ''}" data-season="${ep.season}" data-ep="${ep.ep}">
+          <span class="ep-num">${ep.ep}</span>
+          <span class="ep-name">${escapeHtml(ep.title)}</span>
+          ${saved && saved.progress > 0.02 && saved.progress < 0.95 ? '<span class="ep-dur">In progress</span>' : ''}
+          ${ep.intro ? '<span class="ep-flag">Skip intro</span>' : ''}
+          <span class="ep-dur">${escapeHtml(ep.duration || '')}</span>
+        </button>`;
+      }).join('')}
+    </div>`).join('');
+
+  box.querySelectorAll('.ep-row').forEach((row) => {
+    row.addEventListener('click', () => {
+      const seasonNumber = Number(row.dataset.season);
+      const epNumber = Number(row.dataset.ep);
+      const season = detailItem.seasons.find((s) => s.season === seasonNumber);
+      detailEpisode = season.episodes.find((e) => e.ep === epNumber) || null;
+      renderDetailEpisodes();
+      updateDetailPlayLabel();
+    });
+  });
+}
+
+function updateDetailPlayLabel() {
+  if (!detailItem) return;
+  if (detailItem.type === 'series' && detailEpisode) {
+    $('detailPlayLabel').textContent = `Play S${detailEpisode.season} E${detailEpisode.ep}`;
+  } else if (detailItem.type === 'series') {
+    $('detailPlayLabel').textContent = 'Play';
+  } else {
+    const saved = progress[detailItem.id];
+    $('detailPlayLabel').textContent = saved && saved.progress > 0.02 && saved.progress < 0.95 ? 'Resume' : 'Play';
+  }
+}
+
+$('detailPlay').addEventListener('click', () => {
+  if (!detailItem) return;
+  closeSheet($('detailSheet'));
+  openPlayer(detailItem, detailEpisode);
+});
+
+$('detailClose').addEventListener('click', () => closeSheet($('detailSheet')));
+$('detailSheet').addEventListener('click', (e) => { if (e.target === $('detailSheet')) closeSheet($('detailSheet')); });
+
+/* ---------- add ---------- */
+let deviceSubtitle = null;
+
+function openSheet(el) { el.classList.remove('hidden'); }
+function closeSheet(el) { el.classList.add('hidden'); }
+
+$('addBtn').addEventListener('click', () => {
+  $('addStatus').textContent = '';
+  deviceSubtitle = null;
+  openSheet($('addSheet'));
+  $('linkInput').focus();
+});
+$('addClose').addEventListener('click', () => closeSheet($('addSheet')));
+$('addCancel').addEventListener('click', () => closeSheet($('addSheet')));
+$('addSheet').addEventListener('click', (e) => { if (e.target === $('addSheet')) closeSheet($('addSheet')); });
+
+$('subPick').addEventListener('click', () => $('subFile').click());
+$('subPasteToggle').addEventListener('click', () => {
+  $('subText').classList.toggle('hidden');
+  if (!$('subText').classList.contains('hidden')) $('subText').focus();
+});
+$('subFile').addEventListener('change', () => {
+  const file = $('subFile').files && $('subFile').files[0];
+  if (!file) return;
+  deviceSubtitle = URL.createObjectURL(file);
+  $('subNote').textContent = `${file.name} selected. Device subtitles last for this session only.`;
+  $('subFile').value = '';
+});
+
+$('addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const link = $('linkInput').value.trim();
+  if (!link) return;
+  $('addStatus').textContent = 'Loading...';
+
+  try {
+    let item;
+    if (archiveId(link)) {
+      item = await resolveArchive(link);
+    } else if (VIDEO_EXT.test(link.split('?')[0])) {
+      const name = decodeURIComponent(link.split('/').pop().split('?')[0]);
+      item = { id: `url-${Date.now()}`, title: prettify(name), source: 'direct', type: 'movie', url: link, added: Date.now() };
+    } else {
+      throw new Error('Use an Archive link or a direct video file link.');
+    }
+
+    const override = $('titleInput').value.trim();
+    if (override) item.title = override;
+
+    const pastedSub = $('subText').value.trim();
+    const remoteSub = safeUrl($('subInput').value.trim());
+    if (pastedSub) {
+      item.subtitleUrl = URL.createObjectURL(new Blob([srtToVtt(pastedSub)], { type: 'text/vtt' }));
+      item.subtitleFormat = 'vtt';
+    } else if (deviceSubtitle) {
+      item.subtitleUrl = deviceSubtitle;
+      item.subtitleFormat = 'vtt';
+    } else if (remoteSub) {
+      item.subtitleUrl = remoteSub;
+      item.subtitleFormat = /\.srt$/i.test(remoteSub) ? 'srt' : 'vtt';
+    }
+
+    const start = parseTime($('introStartInput').value);
+    const end = parseTime($('introEndInput').value);
+    if (start !== null && end !== null && end > start) item.intro = { start, end };
+
+    items = [item, ...items.filter((x) => x.id !== item.id)];
+    saveItems();
+    render();
+    closeSheet($('addSheet'));
+    $('addForm').reset();
+    $('subNote').textContent = 'Or choose a .vtt file from this device. Device files last for the session only.';
+    deviceSubtitle = null;
+    $('addStatus').textContent = '';
+  } catch (err) {
+    $('addStatus').textContent = err.message || 'Could not add this link.';
+  }
+});
+
+/* ---------- local files ---------- */
+$('fileBtn').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', () => {
+  const file = $('fileInput').files && $('fileInput').files[0];
+  if (!file) return;
+  const item = {
+    id: `file-${Date.now()}`, title: file.name.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' '),
+    source: 'file', type: 'movie', url: URL.createObjectURL(file), added: Date.now()
+  };
+  items = [item, ...items];
+  saveItems();
+  render();
+  openPlayer(item, null);
+  $('fileInput').value = '';
+});
+
+/* ---------- grid events ---------- */
+$('grid').addEventListener('click', async (e) => {
+  const remove = e.target.closest('[data-remove]');
+  if (remove) {
+    e.stopPropagation();
+    const target = items.find((x) => x.id === remove.dataset.remove);
+    if (!target) return;
+    const ok = await confirmDialog(
+      'Remove this title?',
+      `"${target.title}" will be removed from your library. Its watch progress goes with it. This cannot be undone.`,
+      'Remove title'
+    );
+    if (!ok) return;
+    items = items.filter((x) => x.id !== target.id);
+    saveItems();
+    render();
+    return;
+  }
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const item = items.find((x) => x.id === card.dataset.id);
+  if (item) openDetails(item);
+});
+
+$('grid').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('.card');
+  if (!card) return;
+  e.preventDefault();
+  const item = items.find((x) => x.id === card.dataset.id);
+  if (item) openDetails(item);
+});
+
+$('continueRow').addEventListener('click', (e) => {
+  const card = e.target.closest('[data-resume]');
+  if (!card) return;
+  const key = card.dataset.resume;
+  const entry = progress[key];
+  if (!entry) return;
+  const item = items.find((x) => x.id === entry.itemId);
+  if (!item) return;
+  if (entry.season) {
+    const season = item.seasons && item.seasons.find((s) => s.season === entry.season);
+    const episode = season && season.episodes.find((ep) => ep.ep === entry.ep);
+    if (episode) { openPlayer(item, episode); return; }
+  }
+  openPlayer(item, null);
+});
+
+$('continueRow').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('[data-resume]');
+  if (!card) return;
+  e.preventDefault();
+  card.click();
+});
+
+/* ---------- player ---------- */
+const video = $('video');
+const playerEl = $('player');
+let current = null;
+let intro = null;
+let toastTimer = null;
+
+function toast(message) {
+  $('toast').textContent = message;
+  $('toast').classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 2400);
+}
+
+function nextEpisode(item, episode) {
+  if (!item.seasons || !episode) return null;
+  const flat = [];
+  item.seasons.forEach((s) => s.episodes.forEach((ep) => flat.push(ep)));
+  const index = flat.findIndex((ep) => ep.season === episode.season && ep.ep === episode.ep);
+  return index >= 0 && index < flat.length - 1 ? flat[index + 1] : null;
+}
+
+async function openPlayer(item, episode) {
+  current = { item, episode, key: progressKey(item, episode) };
+  intro = (episode && episode.intro) || item.intro || null;
+
+  const src = safeUrl(episode ? episode.url : item.url, true);
+  if (!src) { toast('This title has no playable link.'); return; }
+
+  $('playerTitle').textContent = episode ? `${item.title} - S${episode.season} E${episode.ep}` : item.title;
+
+  while (video.firstChild) video.removeChild(video.firstChild);
+  const sub = await subtitleTrackUrl({
+    subtitleUrl: (episode && episode.subtitleUrl) || item.subtitleUrl,
+    subtitleFormat: (episode && episode.subtitleFormat) || item.subtitleFormat
+  });
+  if (sub) {
+    const track = document.createElement('track');
+    track.kind = 'subtitles';
+    track.label = 'Subtitles';
+    track.srclang = 'en';
+    track.src = sub;
+    track.default = true;
+    video.appendChild(track);
+    track.addEventListener('load', () => { video.textTracks[0].mode = 'showing'; }, { once: true });
+    $('ccBtn').classList.remove('hidden');
+    $('ccBtn').classList.add('on');
+  } else {
+    $('ccBtn').classList.add('hidden');
+    $('ccBtn').classList.remove('on');
+  }
+
+  video.src = src;
+  video.load();
+
+  const saved = progress[current.key];
+  const restore = () => {
+    video.removeEventListener('loadedmetadata', restore);
+    if (saved && saved.time > 10 && saved.time < (video.duration || Infinity) - 20) {
+      video.currentTime = saved.time;
+      toast('Resumed where you left off');
+    }
+    video.play().catch(() => {});
+  };
+  video.addEventListener('loadedmetadata', restore);
+
+  playerEl.classList.remove('hidden');
+  playerEl.classList.add('show-ui');
+  document.body.classList.add('locked');
+  setTimeout(() => playerEl.classList.remove('show-ui'), 3000);
+}
+
+function closePlayer() {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  playerEl.classList.add('hidden');
+  $('playerMenu').classList.add('hidden');
+  document.body.classList.remove('locked');
+  $('skipIntro').classList.add('hidden');
+  render();
+  current = null;
+}
+
+$('backBtn').addEventListener('click', closePlayer);
+$('castBtn').addEventListener('click', castCurrent);
+$('moreBtn').addEventListener('click', () => $('playerMenu').classList.toggle('hidden'));
+
+$('addSubsBtn').addEventListener('click', () => {
+  $('playerMenu').classList.add('hidden');
+  $('ccStatus').textContent = '';
+  openSheet($('ccSheet'));
+  $('ccInput').focus();
+});
+
+$('ccBtn').addEventListener('click', () => {
+  if (!video.textTracks.length) return;
+  const track = video.textTracks[0];
+  track.mode = track.mode === 'showing' ? 'hidden' : 'showing';
+  $('ccBtn').classList.toggle('on', track.mode === 'showing');
+});
+
+$('skipIntro').addEventListener('click', () => {
+  if (!intro) return;
+  video.currentTime = intro.end;
+  $('skipIntro').classList.add('hidden');
+});
+
+function persistIntro() {
+  if (!current) return;
+  if (current.episode) {
+    items = items.map((item) => {
+      if (item.id !== current.item.id || !item.seasons) return item;
+      return {
+        ...item,
+        seasons: item.seasons.map((s) => ({
+          ...s,
+          episodes: s.episodes.map((ep) =>
+            ep.season === current.episode.season && ep.ep === current.episode.ep
+              ? { ...ep, intro: intro || undefined } : ep)
+        }))
+      };
+    });
+  } else {
+    items = items.map((item) => (item.id === current.item.id ? { ...item, intro: intro || undefined } : item));
+  }
+  current.item = items.find((x) => x.id === current.item.id) || current.item;
+  saveItems();
+}
+
+$('introStartBtn').addEventListener('click', () => {
+  const start = Math.max(0, Math.floor(video.currentTime));
+  intro = { start, end: intro && intro.end > start ? intro.end : start + 30 };
+  persistIntro();
+  $('playerMenu').classList.add('hidden');
+  toast(`Intro starts at ${start} seconds`);
+});
+
+$('introEndBtn').addEventListener('click', () => {
+  const end = Math.max(0, Math.floor(video.currentTime));
+  const start = intro ? intro.start : Math.max(0, end - 30);
+  intro = { start: Math.min(start, end - 1), end };
+  persistIntro();
+  $('playerMenu').classList.add('hidden');
+  toast(`Intro ends at ${end} seconds`);
+});
+
+$('introClearBtn').addEventListener('click', () => {
+  intro = null;
+  persistIntro();
+  $('playerMenu').classList.add('hidden');
+  $('skipIntro').classList.add('hidden');
+  toast('Intro markers cleared');
+});
+
+video.addEventListener('timeupdate', () => {
+  if (intro && intro.end > intro.start) {
+    $('skipIntro').classList.toggle('hidden', !(video.currentTime >= intro.start && video.currentTime < intro.end));
+  }
+
+  if (!current || !video.duration) return;
+  if (video.currentTime > 5) {
+    progress[current.key] = {
+      itemId: current.item.id,
+      title: current.item.title,
+      season: current.episode ? current.episode.season : null,
+      ep: current.episode ? current.episode.ep : null,
+      time: video.currentTime,
+      duration: video.duration,
+      progress: video.currentTime / video.duration,
+      updated: Date.now()
+    };
+  }
+});
+
+let lastProgressSave = 0;
+video.addEventListener('timeupdate', () => {
+  const now = Date.now();
+  if (now - lastProgressSave > 4000) {
+    lastProgressSave = now;
+    saveProgress();
+  }
+});
+
+video.addEventListener('ended', () => {
+  if (current) {
+    const saved = progress[current.key];
+    if (saved) { saved.progress = 1; saved.time = 0; saved.updated = Date.now(); saveProgress(); }
+  }
+  if (settings.autoNext && current && current.episode) {
+    const next = nextEpisode(current.item, current.episode);
+    if (next) { openPlayer(current.item, next); return; }
+  }
+});
+
+playerEl.addEventListener('mousemove', () => playerEl.classList.add('show-ui'));
+video.addEventListener('error', () => toast('This video could not be loaded.'));
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!playerEl.classList.contains('hidden')) closePlayer();
+    else if (!$('detailSheet').classList.contains('hidden')) closeSheet($('detailSheet'));
+  }
+});
+
+/* ---------- cast ---------- */
+const SDK_URL = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+let sdkPromise = null;
+let castContext = null;
+
+function loadCastSdk() {
+  if (window.cast && window.cast.framework) return Promise.resolve(true);
+  if (sdkPromise) return sdkPromise;
+  sdkPromise = new Promise((resolve) => {
+    window.__onGCastApiAvailable = (ok) => resolve(Boolean(ok));
+    const s = document.createElement('script');
+    s.src = SDK_URL;
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+    setTimeout(() => resolve(Boolean(window.cast && window.cast.framework)), 7000);
+  });
+  return sdkPromise;
+}
+function guessMime(url) {
+  const clean = url.split('?')[0].toLowerCase();
+  if (clean.endsWith('.webm')) return 'video/webm';
+  if (clean.endsWith('.ogv') || clean.endsWith('.ogg')) return 'video/ogg';
+  return 'video/mp4';
+}
+async function fallbackCast() {
+  if (video.remote) { try { await video.remote.prompt(); return; } catch (e) {} }
+  if (typeof video.webkitShowPlaybackTargetPicker === 'function') { video.webkitShowPlaybackTargetPicker(); return; }
+  toast('No TV found. On Samsung or LG, open this page in the TV browser.');
+}
+async function castCurrent() {
+  if (!(await loadCastSdk())) return fallbackCast();
+  const cast = window.cast;
+  try {
+    castContext = castContext || cast.framework.CastContext.getInstance();
+    castContext.setOptions({
+      receiverApplicationId: cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+      autoJoinPolicy: cast.AutoJoinPolicy.ORIGIN_SCOPED
+    });
+    const session = await castContext.requestSession();
+    const src = video.currentSrc || video.src;
+    const info = new cast.media.MediaInfo(src, guessMime(src));
+    info.streamType = cast.media.StreamType.BUFFERED;
+    const req = new cast.media.LoadRequest(info);
+    req.currentTime = video.currentTime || 0;
+    req.autoplay = true;
+    await session.loadMedia(req);
+    video.pause();
+    toast('Playing on TV');
+  } catch (err) {
+    fallbackCast();
+  }
+}
+
+/* ---------- settings ---------- */
+function paintSettings() {
+  document.querySelectorAll('#accentPicker [data-accent]').forEach((b) => b.classList.toggle('on', b.dataset.accent === settings.accent));
+  document.querySelectorAll('#densityPicker [data-density]').forEach((b) => b.classList.toggle('on', b.dataset.density === settings.density));
+  document.querySelectorAll('#viewPicker [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === settings.view));
+  document.querySelectorAll('#subPicker [data-sub]').forEach((b) => b.classList.toggle('on', Number(b.dataset.sub) === settings.subSize));
+  document.querySelectorAll('#viewToggle [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === settings.view));
+  $('autoNext').checked = settings.autoNext;
+  $('reduceMotion').checked = settings.reduceMotion;
+}
+
+$('settingsBtn').addEventListener('click', () => { paintSettings(); updateHistoryInfo(); openSheet($('settingsSheet')); });
+$('settingsClose').addEventListener('click', () => closeSheet($('settingsSheet')));
+$('settingsSheet').addEventListener('click', (e) => { if (e.target === $('settingsSheet')) closeSheet($('settingsSheet')); });
+
+$('accentPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-accent]'); if (!b) return;
+  settings.accent = b.dataset.accent; saveSettings(); paintSettings();
+});
+$('densityPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-density]'); if (!b) return;
+  settings.density = b.dataset.density; saveSettings(); paintSettings();
+});
+$('viewPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-view]'); if (!b) return;
+  settings.view = b.dataset.view; saveSettings(); paintSettings(); render();
+});
+$('subPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sub]'); if (!b) return;
+  settings.subSize = Number(b.dataset.sub); saveSettings(); paintSettings();
+});
+$('autoNext').addEventListener('change', (e) => { settings.autoNext = e.target.checked; saveSettings(); });
+$('reduceMotion').addEventListener('change', (e) => { settings.reduceMotion = e.target.checked; saveSettings(); });
+$('resetSettings').addEventListener('click', () => {
+  settings = { ...DEFAULT_SETTINGS };
+  saveSettings(); paintSettings(); render();
+});
+
+$('viewToggle').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-view]'); if (!b) return;
+  settings.view = b.dataset.view; saveSettings(); paintSettings();
+});
+
+$('lockAdminBtn').addEventListener('click', () => {
+  sessionStorage.removeItem('cinema.admin');
+  render();
+  toast('Admin mode locked');
+  closeSheet($('settingsSheet'));
+});
+
+/* ---------- export and import ---------- */
+function exportLibrary() {
+  const payload = {
+    app: 'cinema',
+    version: 2,
+    exported: new Date().toISOString(),
+    items: items.map((item) => {
+      const copy = { ...item };
+      if (copy.source === 'file') { copy.url = null; copy.note = 'Local file, not included in backup'; }
+      if (copy.subtitleUrl && copy.subtitleUrl.startsWith('blob:')) delete copy.subtitleUrl;
+      return copy;
+    }),
+    progress
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `cinema-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  toast('Backup downloaded');
+}
+
+$('exportBtn').addEventListener('click', exportLibrary);
+$('importBtn').addEventListener('click', () => $('importFile').click());
+
+$('importFile').addEventListener('change', async () => {
+  const file = $('importFile').files && $('importFile').files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const incoming = Array.isArray(data) ? data : data.items;
+    if (!Array.isArray(incoming)) throw new Error('This file is not a Cinema backup.');
+
+    let added = 0;
+    incoming.forEach((raw) => {
+      if (!raw || typeof raw.title !== 'string' || typeof raw.id !== 'string') return;
+
+      const item = {
+        id: String(raw.id).slice(0, 120),
+        title: raw.title.slice(0, 300),
+        type: raw.type === 'series' ? 'series' : 'movie',
+        source: ['archive', 'direct', 'file'].includes(raw.source) ? raw.source : 'direct',
+        description: typeof raw.description === 'string' ? raw.description.slice(0, 4000) : undefined,
+        runtime: typeof raw.runtime === 'string' ? raw.runtime.slice(0, 20) : undefined,
+        poster: safeUrl(raw.poster, true) || undefined,
+        subtitleUrl: safeUrl(raw.subtitleUrl, true) || undefined,
+        url: safeUrl(raw.url, true) || undefined,
+        intro: raw.intro && Number.isFinite(raw.intro.start) && Number.isFinite(raw.intro.end) ? { start: raw.intro.start, end: raw.intro.end } : undefined,
+        added: Date.now()
+      };
+
+      if (Array.isArray(raw.seasons)) {
+        item.seasons = raw.seasons.slice(0, 40).map((s) => ({
+          season: Number(s.season) || 1,
+          episodes: (Array.isArray(s.episodes) ? s.episodes : []).slice(0, 200).map((ep) => ({
+            season: Number(ep.season) || Number(s.season) || 1,
+            ep: Number(ep.ep) || 1,
+            title: typeof ep.title === 'string' ? ep.title.slice(0, 200) : 'Episode',
+            url: safeUrl(ep.url, true) || undefined,
+            duration: typeof ep.duration === 'string' ? ep.duration.slice(0, 20) : undefined,
+            intro: ep.intro ? { start: Number(ep.intro.start) || 0, end: Number(ep.intro.end) || 0 } : undefined
+          }))
+        }));
+      }
+
+      items = [item, ...items.filter((x) => x.id !== item.id)];
+      added += 1;
+    });
+
+    saveItems();
+    render();
+    toast(`${added} title${added === 1 ? '' : 's'} imported`);
+    $('importFile').value = '';
+  } catch (err) {
+    toast('Import failed: ' + (err.message || 'invalid file'));
+  }
+});
+
+/* ---------- lock and admin ---------- */
+$('lockForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ((await sha256($('lockInput').value)) === ACCESS_HASH) {
+    $('lockInput').value = '';
+    $('lockScreen').classList.add('hidden');
+    document.body.classList.remove('locked');
+  } else {
+    $('lockError').textContent = 'Wrong password.';
+  }
+});
+
+$('gearBtn').addEventListener('click', () => {
+  if (isAdmin()) {
+    sessionStorage.removeItem('cinema.admin');
+    render();
+    toast('Admin mode locked');
+    return;
+  }
+  $('adminError').textContent = '';
+  $('adminInput').value = '';
+  openSheet($('adminSheet'));
+  $('adminInput').focus();
+});
+
+$('adminForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ((await sha256($('adminInput').value)) === ADMIN_HASH) {
+    sessionStorage.setItem('cinema.admin', '1');
+    closeSheet($('adminSheet'));
+    render();
+    toast('Admin unlocked');
+  } else {
+    $('adminError').textContent = 'Wrong admin password.';
+  }
+});
+$('adminClose').addEventListener('click', () => closeSheet($('adminSheet')));
+$('adminSheet').addEventListener('click', (e) => { if (e.target === $('adminSheet')) closeSheet($('adminSheet')); });
+
+/* ---------- confirmation ---------- */
+function confirmDialog(title, body, label) {
+  return new Promise((resolve) => {
+    $('confirmTitle').textContent = title;
+    $('confirmBody').textContent = body;
+    $('confirmYes').textContent = label || 'Delete';
+    openSheet($('confirmSheet'));
+
+    const finish = (answer) => {
+      closeSheet($('confirmSheet'));
+      $('confirmYes').removeEventListener('click', yes);
+      $('confirmNo').removeEventListener('click', no);
+      document.removeEventListener('keydown', esc);
+      resolve(answer);
+    };
+    const yes = () => finish(true);
+    const no = () => finish(false);
+    const esc = (e) => { if (e.key === 'Escape') finish(false); };
+
+    $('confirmYes').addEventListener('click', yes);
+    $('confirmNo').addEventListener('click', no);
+    document.addEventListener('keydown', esc);
+  });
+}
+
+$('clearHistoryBtn').addEventListener('click', async () => {
+  const count = continueEntries().length;
+  const ok = await confirmDialog(
+    'Clear watch history?',
+    'This removes every resume point and empties Continue Watching. Your titles and intro markers stay.'
+  );
+  if (!ok) return;
+  progress = {};
+  saveProgress();
+  render();
+  updateHistoryInfo();
+  toast('Watch history cleared');
+});
+
+function updateHistoryInfo() {
+  const total = Object.keys(progress).length;
+  const inProgress = continueEntries().length;
+  $('historyInfo').textContent = total
+    ? `${total} saved position${total === 1 ? '' : 's'}, ${inProgress} in progress`
+    : 'No watch history yet';
+}
+
+/* ---------- pasted captions in player ---------- */
+$('ccClose').addEventListener('click', () => closeSheet($('ccSheet')));
+$('ccCancel').addEventListener('click', () => closeSheet($('ccSheet')));
+$('ccSheet').addEventListener('click', (e) => { if (e.target === $('ccSheet')) closeSheet($('ccSheet')); });
+
+$('ccForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = $('ccInput').value.trim();
+  if (!text) { $('ccStatus').textContent = 'Paste the subtitle text first.'; return; }
+  if (!current) return;
+
+  const url = URL.createObjectURL(new Blob([srtToVtt(text)], { type: 'text/vtt' }));
+  const target = current.episode || current.item;
+  target.subtitleUrl = url;
+  target.subtitleFormat = 'vtt';
+  persistIntro();
+
+  while (video.firstChild) video.removeChild(video.firstChild);
+  const track = document.createElement('track');
+  track.kind = 'subtitles';
+  track.label = 'Subtitles';
+  track.srclang = 'en';
+  track.src = url;
+  track.default = true;
+  video.appendChild(track);
+  video.textTracks[0].mode = 'showing';
+  $('ccBtn').classList.add('on');
+
+  $('ccInput').value = '';
+  $('ccStatus').textContent = '';
+  closeSheet($('ccSheet'));
+  toast('Subtitles added');
+});
+
+/* ---------- rescan subtitles ---------- */
+async function fetchSubtitlesFor(item) {
+  if (!item.identifier) return 0;
+  const res = await fetch(`https://archive.org/metadata/${item.identifier}`);
+  if (!res.ok) return 0;
+  const data = await res.json();
+  const subs = (data.files || []).filter((file) => /\.(srt|vtt)$/i.test(file.name));
+  if (!subs.length) return 0;
+
+  let attached = 0;
+  if (item.type === 'series' && Array.isArray(item.seasons)) {
+    item.seasons.forEach((season) => {
+      season.episodes.forEach((ep) => {
+        if (ep.subtitleUrl) return;
+        const name = ep.url ? decodeURIComponent(ep.url.split('/').pop()) : ep.title;
+        const sub = pickSubtitle(subs, name);
+        if (sub) {
+          ep.subtitleUrl = fileUrl(item.identifier, sub.name);
+          ep.subtitleFormat = /\.srt$/i.test(sub.name) ? 'srt' : 'vtt';
+          attached += 1;
+        }
+      });
+    });
+  } else if (!item.subtitleUrl) {
+    const name = item.url ? decodeURIComponent(item.url.split('/').pop()) : item.title;
+    const sub = pickSubtitle(subs, name);
+    if (sub) {
+      item.subtitleUrl = fileUrl(item.identifier, sub.name);
+      item.subtitleFormat = /\.srt$/i.test(sub.name) ? 'srt' : 'vtt';
+      attached = 1;
+    }
+  }
+  return attached;
+}
+
+async function scanLibrarySubtitles() {
+  const targets = items.filter((item) => item.identifier);
+  if (!targets.length) { toast('No Archive titles to scan.'); return; }
+
+  $('scanSubsBtn').disabled = true;
+  $('subScanInfo').textContent = 'Scanning...';
+
+  let total = 0;
+  let scanned = 0;
+  for (const item of targets) {
+    try {
+      total += await fetchSubtitlesFor(item);
+    } catch (e) {
+      console.warn('Subtitle scan failed for', item.title, e);
+    }
+    scanned += 1;
+    $('subScanInfo').textContent = `Checked ${scanned} of ${targets.length}`;
+  }
+
+  if (total > 0) saveItems();
+  render();
+  $('scanSubsBtn').disabled = false;
+  $('subScanInfo').textContent = total
+    ? `Added subtitles to ${total} video${total === 1 ? '' : 's'}`
+    : 'No readable subtitles found. Existing captions were kept.';
+  toast(total ? `Captions added to ${total} video${total === 1 ? '' : 's'}` : 'No new subtitles found');
+}
+
+$('scanSubsBtn').addEventListener('click', scanLibrarySubtitles);
+
+$('detailSubs').addEventListener('click', async () => {
+  if (!detailItem) return;
+  $('detailSubs').disabled = true;
+  $('detailSubs').lastChild.textContent = 'Searching...';
+  const added = await fetchSubtitlesFor(detailItem);
+  $('detailSubs').disabled = false;
+  $('detailSubs').lastChild.textContent = 'Find subtitles';
+
+  if (added) {
+    saveItems();
+    render();
+    $('detailSubs').classList.add('hidden');
+    toast(`Captions found for ${added} video${added === 1 ? '' : 's'}`);
+  } else {
+    toast('No subtitles on Archive for this title.');
+  }
+});
+
+/* ---------- search ---------- */
+$('search').addEventListener('input', (e) => { query = e.target.value; render(); });
+
+/* ---------- boot ---------- */
+applySettings();
+paintSettings();
+render();
+</script>
+</body>
+</html>
