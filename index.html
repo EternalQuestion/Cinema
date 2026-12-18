@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightflix</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/player.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#">NIGHTFLIX</a>
+  <nav class="nav">
+    <a href="#rows">Home</a>
+    <a href="#rows">Films</a>
+    <a href="#rows">Series</a>
+  </nav>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search titles, genres" autocomplete="off">
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+      <p class="hero-kicker">Featured</p>
+      <h1 id="heroTitle"></h1>
+      <p id="heroDesc" class="hero-desc"></p>
+      <div class="hero-actions">
+        <button class="btn play" id="heroPlay">&#9654; Play</button>
+        <button class="btn ghost" id="heroInfo">More Info</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="rows" class="rows"></div>
+  <p id="empty" class="empty hidden">No titles match your search.</p>
+</main>
+
+<!-- Detail sheet -->
+<div class="modal-backdrop hidden" id="detail">
+  <div class="detail" role="dialog" aria-modal="true">
+    <button class="close" id="detailClose" aria-label="Close">&#10005;</button>
+    <div class="detail-hero" id="detailHero">
+      <div class="detail-hero-shade"></div>
+      <div class="detail-hero-content">
+        <h2 id="detailTitle"></h2>
+        <div class="detail-actions">
+          <button class="btn play" id="detailPlay">&#9654; Play</button>
+          <button class="btn ghost" id="detailCast">Cast</button>
+        </div>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-meta" id="detailMeta"></div>
+      <p id="detailDesc" class="detail-desc"></p>
+      <div class="season-row" id="seasonRow"></div>
+      <ul class="episodes" id="episodeList"></ul>
+      <p class="hint" id="episodeHint"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Player -->
+<div class="player hidden" id="player">
+  <video id="video" playsinline controls preload="metadata" x-webkit-airplay="allow"></video>
+  <div class="player-top">
+    <button class="icon-btn" id="backBtn" aria-label="Back">&#8592;</button>
+    <div class="player-title" id="playerTitle"></div>
+    <button class="icon-btn" id="castBtn" title="Cast to device">&#10697;</button>
+  </div>
+  <button class="skip-intro hidden" id="skipIntro">Skip Intro</button>
+  <div class="toast hidden" id="toast"></div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
